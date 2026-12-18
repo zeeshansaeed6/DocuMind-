@@ -1042,3 +1042,71 @@ input {
     justify-content: flex-end;
   }
 }
+
+/* Voice controls and language selector (voice components render unstyled markup) */
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.voice-controls button {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.voice-controls button:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.voice-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.voice-status {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.voice-warning {
+  flex-basis: 100%;
+  color: #92400e;
+}
+
+.voice-error,
+.mic-error,
+.mic-fallback {
+  color: var(--error);
+}
+
+.language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.language-selector select {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8rem;
+}
+
+.language-voice-warning {
+  color: #92400e;
+  font-size: 0.72rem;
+  max-width: 220px;
+}

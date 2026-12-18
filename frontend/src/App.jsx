@@ -1,6 +1,7 @@
 // OWNER: Frontend UI. Main layout composing Header, HistorySidebar, UploadPanel, ChatWindow, and InputBar.
 import { useMemo, useRef, useState } from 'react';
-import { askQuestion, uploadFile } from './api/client.js';
+import { askQuestion, getInsights, uploadFile } from './api/client.js';
+import { formatInsights } from './utils/formatInsights.js';
 import ChatWindow from './components/ChatWindow.jsx';
 import Header from './components/Header.jsx';
 import HistorySidebar from './components/HistorySidebar.jsx';
@@ -103,7 +104,7 @@ export default function App() {
     }
   };
 
-  const handleSendQuestion = async (questionText) => {
+  const handleSendQuestion = async (questionText, { insights = false } = {}) => {
     if (!activeDoc?.docId || isAsking || docExpired) return;
 
     stopSpeech();
@@ -127,11 +128,13 @@ export default function App() {
     }
 
     try {
-      const result = await askQuestion(activeDoc.docId, questionText, language);
+      const result = insights
+        ? await getInsights(activeDoc.docId, language)
+        : await askQuestion(activeDoc.docId, questionText, language);
       const assistantMsg = {
         id: makeMessageId(),
         role: 'assistant',
-        text: result.answer,
+        text: insights ? formatInsights(result) : result.answer,
         language: result.language || language,
         truncated: Boolean(result.truncated),
         timestamp: new Date().toISOString(),

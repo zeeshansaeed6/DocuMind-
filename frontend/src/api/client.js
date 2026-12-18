@@ -46,3 +46,18 @@ export async function askQuestion(docId, question, language = 'en-IN') {
   }
   return handle(res);
 }
+
+/** Get summary, key points, roles, action items and deadlines via POST /insights. */
+export async function getInsights(docId, language = 'en-IN') {
+  let res;
+  try {
+    res = await fetch(`${API}/insights`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ docId, language }),
+    });
+  } catch {
+    throw new Error('Cannot reach backend server. Make sure the backend is running.');
+  }
+  return handle(res);
+}
