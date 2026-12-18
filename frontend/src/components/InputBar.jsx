@@ -76,10 +76,10 @@ export default function InputBar({
           disabled={!hasDocument || docExpired}
           placeholder={
             !hasDocument
-              ? 'Upload a PDF or TXT document first to ask a question...'
+              ? 'Upload a document to start asking'
               : docExpired
-                ? 'Re-upload the document to continue asking questions...'
-                : 'Ask a question about your document...'
+                ? 'Re-upload the document to continue'
+                : 'Ask about your document, or press the mic'
           }
           aria-label="Question input"
           title="Enter to send, Shift+Enter for a new line"
