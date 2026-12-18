@@ -2,7 +2,7 @@
 const { httpError } = require('../utils/http');
 
 const MAX_TTS_CHARS = 2500; // keeps one request cheap: ElevenLabs bills per character
-const DEFAULT_VOICE = '21m00Tcm4TlvDq8ikWAM'; // a premade voice; set ELEVENLABS_VOICE_ID to use another
+const DEFAULT_VOICE = 'EXAVITQu4vr4xnSDxMaL'; // premade voice "Sarah": free plans cannot use library voices through the API. Set ELEVENLABS_VOICE_ID to change it
 
 const isEnabled = () => Boolean(process.env.ELEVENLABS_API_KEY);
 
