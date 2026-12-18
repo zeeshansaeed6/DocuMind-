@@ -12,7 +12,7 @@ Atlas, Network Access: keep `0.0.0.0/0` (Render's free tier has no fixed outboun
 3. When it asks for the secret values, enter:
    - `GEMINI_API_KEY`
    - `MONGODB_URI`
-   - `ELEVENLABS_API_KEY` (leave empty to use only the browser voice)
+   - `ELEVENLABS_API_KEY` (required: spoken answers use ElevenLabs only; without it the Play button shows an error)
    - `FRONTEND_URL`: put `https://placeholder.invalid` for now, you set the real one in step 4
 4. Wait for the deploy to go live. Copy the backend URL, for example `https://documind-backend.onrender.com`.
 5. Check it: open `<backend URL>/health`, it must show `{"status":"ok"}`.

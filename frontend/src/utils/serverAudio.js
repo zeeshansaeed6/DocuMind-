@@ -4,15 +4,12 @@ import { fetchSpeech } from '../api/client.js';
 
 let audio = null;
 let settle = null; // resolves the pending playSpeech promise with 'cancelled' when something stops the audio
-// When the server says voice is not configured, or the ElevenLabs credits are used up, stop asking and use the
-// browser voice straight away. A used-up quota is retried after 10 minutes in case it was topped up.
-const QUOTA_RETRY_MS = 10 * 60 * 1000;
-let disabledUntil = 0;
-let notice = null;
+// ElevenLabs is the only voice: every answer asks the backend, nothing falls back to the browser voice.
+// The last failure reason is kept so the UI can tell the user what to fix.
+let lastError = null;
 
-export const serverSpeechDisabled = () => Date.now() < disabledUntil;
-/** A short user-facing note while the natural voice is off because of the quota, else null. */
-export const serverSpeechNotice = () => (serverSpeechDisabled() ? notice : null);
+/** A short user-facing reason the last read-aloud request failed, else null. */
+export const serverSpeechError = () => lastError;
 export const isServerAudioActive = () => audio !== null;
 export const pauseServerAudio = () => audio?.pause();
 export const resumeServerAudio = () => audio?.play().catch(() => {});
@@ -30,22 +27,25 @@ export function stopServerAudio() {
   if (done) done('cancelled');
 }
 
-/** Fetch and play speech. Resolves 'ended', 'cancelled' or 'failed' (the caller then falls back to the browser voice). */
+/** Fetch and play speech. Resolves 'ended', 'cancelled' or 'failed' (see serverSpeechError for the reason). */
 export async function playServerSpeech(text, isCurrent) {
   let blob;
   try {
     blob = await fetchSpeech(text);
   } catch (err) {
-    if (err?.status === 503 && /not configured/i.test(err.message || '')) {
-      disabledUntil = Infinity;
-      notice = null;
-    } else if (err?.status === 503 && /quota/i.test(err.message || '')) {
-      disabledUntil = Date.now() + QUOTA_RETRY_MS;
-      notice = 'Natural voice limit reached, using the default voice.';
+    if (err?.status === 503 && /quota/i.test(err.message || '')) {
+      lastError = 'ElevenLabs voice credits are used up. Top up the plan, then press Play.';
+    } else if (err?.status === 503 && /not configured/i.test(err.message || '')) {
+      lastError = 'The ElevenLabs voice is not configured on the server.';
+    } else if (err?.status === 429) {
+      lastError = 'The voice is busy. Wait a moment, then press Play.';
+    } else {
+      lastError = 'Could not load the ElevenLabs voice. Check your connection, then press Play.';
     }
     return 'failed';
   }
   if (!isCurrent()) return 'cancelled';
+  lastError = null;
 
   stopServerAudio();
   const el = new Audio(URL.createObjectURL(blob));
@@ -58,11 +58,13 @@ export async function playServerSpeech(text, isCurrent) {
     };
     el.onerror = () => {
       stopServerAudio();
+      lastError = 'Could not play the audio. Press Play to try again.';
       resolve('failed');
     };
     el.play().catch(() => {
       stopServerAudio();
-      resolve('failed'); // for example the browser blocked autoplay
+      lastError = 'Your browser blocked audio. Press Play to hear the answer.';
+      resolve('failed');
     });
   });
 }

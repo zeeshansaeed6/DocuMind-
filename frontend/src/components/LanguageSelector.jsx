@@ -1,6 +1,5 @@
 // OWNER: Voice. Language selector (en-IN, hi-IN, ur-IN, te-IN) for speech and /ask, with voice availability checks.
-import { useEffect, useState } from 'react';
-import { annotateLanguages, DEFAULT_LANGUAGES, resolveLanguage, subscribeVoices } from '../utils/voiceSupport.js';
+import { annotateLanguages, DEFAULT_LANGUAGES, resolveLanguage } from '../utils/voiceSupport.js';
 
 export { annotateLanguages, DEFAULT_LANGUAGES };
 
@@ -10,21 +9,13 @@ export default function LanguageSelector({
   language,
   lang,
   onChange,
-  voices: externalVoices,
   languages = DEFAULT_LANGUAGES,
   hideUnsupported = false,
   disabled = false,
 }) {
   const current = resolveLanguage({ value, language, lang });
-  const [internalVoices, setInternalVoices] = useState([]);
-
-  useEffect(() => {
-    if (Array.isArray(externalVoices)) return undefined;
-    return subscribeVoices(setInternalVoices);
-  }, [externalVoices]);
-
-  const voices = Array.isArray(externalVoices) ? externalVoices : internalVoices;
-  const annotated = annotateLanguages(languages, voices);
+  // The natural voice (ElevenLabs) covers every listed language, so no browser-voice availability check.
+  const annotated = languages.map((item) => ({ ...item, voiceAvailable: true }));
   const visible = hideUnsupported
     ? annotated.filter((item) => item.voiceAvailable !== false || item.code === current)
     : annotated;
