@@ -1,25 +1,77 @@
 # DocuMind
 
-AI document assistant: upload a PDF or TXT, ask questions by text or voice, get an answer grounded in the document, shown as text and spoken aloud.
+AI-powered document assistant: upload a PDF or TXT file, ask questions by text or voice, and get grounded answers displayed as text and spoken aloud.
 
 ## Features
-- PDF/TXT upload (max 10 MB)
-- Text and voice questions, multilingual
-- Answers grounded in the document, read aloud (play/pause/resume/repeat/stop)
-- Chat history and incognito mode
+- **Document upload**: File picker and drag-and-drop for `.pdf` and `.txt` files (max 10 MB) with extracted character count and text preview.
+- **Grounded Q&A & quick actions**: Ask custom questions (`Enter` to send, `Shift+Enter` for a new line) or run one-click prompts for *Summarize*, *Key points*, *Action items & deadlines*, *Roles & responsibilities*, and *Interview questions*.
+- **Voice input & spoken answers**: Speak questions with the browser `SpeechRecognition` API (`MicButton`) and listen to responses via `speechSynthesis` (`VoiceControls` with auto-play on new answers, play/pause/resume/repeat/stop, and interruption when asking or starting the mic).
+- **Multilingual support**: Switch between English (`en-IN`), Hindi (`hi-IN`), Urdu (`ur-IN`), and Telugu (`te-IN`) for speech input, spoken playback, and `/ask` responses.
+- **Chat history & incognito mode**: Conversations are saved in `LocalStorage` with open/delete controls; incognito mode isolates private sessions and hides saved history without writing anything to storage.
+- **Backend security**: API keys stay strictly on the backend (`backend/.env`), paired with `helmet`, CORS origin validation, file type/content validation, and rate limiting.
+
+## Example Use Cases
+- **Resume**: Request tailored interview questions based on skills, projects, and experience.
+- **Job description (TXT/PDF)**: Identify key skills, responsibilities, and topics to prepare.
+- **WhatsApp group chat export**: Count exact name mentions, spot messages needing replies, and draft responses.
+- **Google Meet summary / notes**: Extract decisions made, action items, owners, and deadlines.
 
 ## Stack
-Node.js + Express (Multer, pdf-parse, cors, dotenv) · React (Vite) · Gemini or OpenAI, called from the backend only.
+- **Frontend**: React 18, Vite, Web Speech API (`SpeechRecognition` & `speechSynthesis`)
+- **Backend**: Node.js, Express, Multer 2, `pdf-parse`, `cors`, `dotenv`, `helmet`, `express-rate-limit`
+- **LLM**: Google Gemini or OpenAI (called exclusively from the backend)
+- **Tests**: Node built-in test runner (`node --test`) + `supertest` (backend)
 
-## Architecture
-React frontend -> `POST /upload`, `POST /ask` -> Express backend -> extract text, store in memory by `docId` -> LLM with grounding prompt. API keys live only in `backend/.env`. See [backend/README.md](backend/README.md) for the API contract.
+## Architecture & Project Structure
+```text
+React frontend -> POST /upload, POST /ask -> Express backend -> extract text (in-memory TTL store by docId) -> Gemini / OpenAI
+```
 
-## Setup
+```text
+DocuMind-/
+├── backend/
+│   ├── routes/         # /upload, /ask, /insights, /health
+│   ├── services/       # PDF/TXT extraction & Gemini/OpenAI integration
+│   ├── store/          # In-memory document store with TTL & capacity cap
+│   ├── test/           # Unit & route tests with mocked LLM
+│   └── README.md       # Backend setup, env vars & exact API contract
+└── frontend/
+    ├── src/
+    │   ├── api/        # Backend HTTP client (client.js)
+    │   ├── components/ # Header, UploadPanel, HistorySidebar, ChatWindow, MessageBubble, InputBar, MicButton, LanguageSelector, VoiceControls
+    │   ├── hooks/      # useSpeechRecognition, useSpeechSynthesis
+    │   └── utils/      # fileValidation, formatAnswer, storage, voiceSupport
+    └── test/           # Frontend unit tests
 ```
-cd backend && cp .env.example .env && npm install && npm run dev     # :5000
-cd frontend && cp .env.example .env && npm install && npm run dev    # :5173
+
+See [backend/README.md](backend/README.md) for the full API contract and backend environment configuration.
+
+## Setup & Running Locally
+
+### 1. Backend (`http://localhost:5000`)
+```bash
+cd backend
+cp .env.example .env   # Set LLM_PROVIDER, API key, and model
+npm install
+npm run dev            # or: npm start
 ```
-Add your Gemini/OpenAI key to `backend/.env`. Never commit `.env`.
+
+### 2. Frontend (`http://localhost:5173`)
+```bash
+cd frontend
+cp .env.example .env   # Defaults VITE_API_URL=http://localhost:5000
+npm install
+npm run dev
+```
+
+Add your Gemini or OpenAI API key only to `backend/.env`. Never commit `.env`.
+
+### 3. Tests & Production Build
+```bash
+cd backend && npm test       # Backend tests (LLM mocked, no API key needed)
+cd frontend && npm test      # Frontend unit tests
+cd frontend && npm run build # Production Vite bundle
+```
 
 ## Branch and PR workflow
 `main` is protected: no direct pushes. Work on your branch, open a PR into `main`, get one review, then merge. Pull `main` often.
@@ -29,7 +81,7 @@ Add your Gemini/OpenAI key to `backend/.env`. Never commit `.env`.
 |---|---|---|
 | Backend & AI | `feature/backend` | `backend/` |
 | Chat UI | `feature/frontend-ui` | upload, chat, history, incognito, `api/client.js` |
-| Voice | `feature/voice` | VoiceControls, LanguageSelector, speech hooks, mic button |
+| Voice | `feature/voice` | `VoiceControls`, `LanguageSelector`, speech hooks, `MicButton` |
 
 ## Contributors
 - [Zeeshan Saeed](https://github.com/zeeshansaeed6): backend and AI
