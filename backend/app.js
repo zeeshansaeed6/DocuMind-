@@ -22,6 +22,8 @@ app.use(express.json({ limit: '20kb' }));
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/upload', require('./routes/upload'));
+app.use('/ask', limiter(20), require('./routes/ask'));
+app.use('/insights', limiter(20), require('./routes/insights'));
 
 app.use((req, res, next) => next(httpError(404, 'Not found')));
 
