@@ -53,7 +53,7 @@ export default function VoiceControls({
         Stop
       </button>
       {speaking && (
-        <span className="voice-status" role="status" aria-live="polite">
+        <span className={`voice-status ${paused ? 'is-paused' : ''}`} role="status" aria-live="polite">
           {paused ? 'Paused' : 'Speaking...'}
         </span>
       )}

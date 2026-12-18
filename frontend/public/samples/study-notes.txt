@@ -1,0 +1,20 @@
+Photosynthesis: Class 9 Biology Notes
+
+Photosynthesis is the process by which green plants make their own food using sunlight, water and carbon dioxide.
+
+Where it happens
+It takes place in the chloroplasts, which contain a green pigment called chlorophyll. Chlorophyll absorbs light energy, mostly red and blue light.
+
+Inputs and outputs
+Inputs: carbon dioxide (taken in through stomata), water (taken in through roots) and sunlight.
+Outputs: glucose and oxygen. Glucose is stored as starch. Oxygen is released into the air.
+
+Equation
+6CO2 + 6H2O + light energy -> C6H12O6 + 6O2
+
+Two stages
+1. Light reactions: happen in the thylakoid membranes. Light splits water and releases oxygen.
+2. Calvin cycle: happens in the stroma. Carbon dioxide is turned into glucose.
+
+Factors that affect the rate
+Light intensity, carbon dioxide concentration and temperature.

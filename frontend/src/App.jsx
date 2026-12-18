@@ -260,6 +260,8 @@ export default function App() {
             onQuickAction={handleSendQuestion}
             onDismissError={() => setAskError('')}
             onRequestUpload={handleRequestUpload}
+            onUploadSample={handleUpload}
+            isUploading={isUploading}
           />
 
           <InputBar
