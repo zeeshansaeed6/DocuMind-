@@ -6,9 +6,18 @@ const DEFAULT_VOICE = 'EXAVITQu4vr4xnSDxMaL'; // premade voice "Sarah": free pla
 
 const isEnabled = () => Boolean(process.env.ELEVENLABS_API_KEY);
 
+// When ElevenLabs says the credits are used up, stop calling it for a while: every call would fail anyway.
+const QUOTA_COOLDOWN_MS = 10 * 60 * 1000;
+let quotaUntil = 0;
+const resetQuotaCooldown = () => {
+  quotaUntil = 0;
+};
+const QUOTA_ERROR = () => httpError(503, 'Voice quota reached, using the default voice');
+
 async function synthesize(text) {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) throw httpError(503, 'Voice service is not configured');
+  if (Date.now() < quotaUntil) throw QUOTA_ERROR();
   const voice = encodeURIComponent(process.env.ELEVENLABS_VOICE_ID || DEFAULT_VOICE);
   const timeout = Number(process.env.LLM_TIMEOUT_MS) || 30000;
 
@@ -25,10 +34,16 @@ async function synthesize(text) {
   }
   if (!res.ok) {
     console.error('TTS error: upstream status', res.status); // status only: never log the key or the text
-    if (res.status === 429 || res.status === 402) throw httpError(503, 'Voice quota reached, try again later');
+    // ElevenLabs reports used-up credits as quota_exceeded (usually HTTP 401) or payment_required (402).
+    const detail = await res.text().catch(() => '');
+    if (res.status === 402 || /quota_exceeded/i.test(detail)) {
+      quotaUntil = Date.now() + QUOTA_COOLDOWN_MS;
+      throw QUOTA_ERROR();
+    }
+    if (res.status === 429) throw httpError(503, 'Voice service is busy, try again shortly');
     throw httpError(502, 'Voice service could not read this answer');
   }
   return Buffer.from(await res.arrayBuffer());
 }
 
-module.exports = { synthesize, isEnabled, MAX_TTS_CHARS };
+module.exports = { synthesize, isEnabled, resetQuotaCooldown, MAX_TTS_CHARS };

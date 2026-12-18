@@ -7,6 +7,7 @@ import {
   playServerSpeech,
   resumeServerAudio,
   serverSpeechDisabled,
+  serverSpeechNotice,
   stopServerAudio,
 } from '../utils/serverAudio.js';
 
@@ -246,7 +247,11 @@ export default function useSpeechSynthesis({ lang = 'en-IN', enabled = true } = 
         setWarning(null);
         playServerSpeech(clipForServer(plain), () => sessionIdRef.current === activeSession).then((result) => {
           if (sessionIdRef.current !== activeSession) return;
-          if (result === 'failed') startBrowserVoice();
+          if (result === 'failed') {
+            startBrowserVoice();
+            const notice = serverSpeechNotice();
+            if (notice) setWarning(notice);
+          }
           else {
             setSpeaking(false); // ended, or stopped by another answer or the interrupt button
             setPaused(false);
@@ -255,6 +260,8 @@ export default function useSpeechSynthesis({ lang = 'en-IN', enabled = true } = 
         return true;
       }
       startBrowserVoice();
+      const notice = serverSpeechNotice();
+      if (notice) setWarning(notice);
       return true;
     },
     [lang]
