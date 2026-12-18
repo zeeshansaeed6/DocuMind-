@@ -1,5 +1,6 @@
 // OWNER: Backend & AI. LLM access (Gemini or OpenAI over REST). Only the backend ever calls this.
 const { httpError } = require('../utils/http');
+const { exactCountNote } = require('./countMentions');
 
 const PROVIDERS = {
   gemini: { keyVar: 'GEMINI_API_KEY', modelVar: 'GEMINI_MODEL' },
@@ -14,7 +15,7 @@ Rules:
 3. Your answer is read aloud. Use short, plain sentences. Do not use markdown symbols such as asterisks, hashes or backticks, and no tables. For lists, use plain lines starting with "1.", "2." and so on.
 4. Be concise. Give the answer first, then only the detail that is needed.
 5. Handle these tasks well: summaries, key points, roles and responsibilities, action items with owner and deadline, likely interview questions (from a resume or job description), counting how many times a name is mentioned in a chat, finding messages that need a reply, tasks assigned to a person, and drafting a suggested reply. Suggestions and drafts are fine, but base them on the document content.
-6. When counting, go through the text line by line and count carefully. If you are not sure, say the count is approximate.
+6. When counting, use the EXACT COUNTS block after the question if there is one and do not recount. For a question about mentions, give the mentions inside message text and say how many times the person was the sender, if that helps. Without that block, count carefully line by line and say the count is approximate if you are not sure.
 7. If the document was shortened, the text will say so. Mention that your answer may miss the omitted middle part.`;
 
 const INSIGHTS_PROMPT = `Read the document and return ONLY a JSON object with exactly these keys:
@@ -133,7 +134,7 @@ async function generateAnswer({ documentText, question, language }) {
   const fit = fitDocument(documentText);
   const answer = await complete({
     system: SYSTEM_PROMPT,
-    user: buildUserMessage({ documentText: fit.documentText, question, language }),
+    user: [buildUserMessage({ documentText: fit.documentText, question, language }), exactCountNote(question, documentText)].filter(Boolean).join('\n\n'),
   });
   return { answer, truncated: fit.truncated };
 }
