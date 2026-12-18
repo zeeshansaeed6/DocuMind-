@@ -1,11 +1,20 @@
-// OWNER: Backend & AI. MOCK for now: returns a fixed placeholder answer.
-// TODO: look up docId in store, call services/llm.js, return the real answer.
+// OWNER: Backend & AI. POST /ask: answer a question grounded in a stored document.
 const router = require('express').Router();
+const llm = require('../services/llm');
+const { httpError, wrap } = require('../utils/http');
+const { requireDocument, readLanguage } = require('./validate');
 
-router.post('/', (req, res) => {
-  const { docId, question, language } = req.body || {};
-  if (!docId || !question) return res.status(400).json({ error: 'docId and question are required' });
-  res.json({ answer: 'This is a mock answer. Real answers come from the LLM later.', language: language || 'en-IN' });
-});
+router.post(
+  '/',
+  wrap(async (req, res) => {
+    const { question } = req.body || {};
+    if (typeof question !== 'string' || !question.trim()) throw httpError(400, 'question is required');
+    if (question.length > 2000) throw httpError(400, 'question is too long (max 2000 characters)');
+    const doc = requireDocument(req.body);
+    const language = readLanguage(req.body);
+    const result = await llm.generateAnswer({ documentText: doc.text, question: question.trim(), language });
+    res.json({ answer: result.answer, language, ...(result.truncated && { truncated: true }) });
+  })
+);
 
 module.exports = router;

@@ -1,0 +1,51 @@
+// OWNER: Backend & AI. Express app (no listen) so tests can import it.
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
+const { httpError } = require('./utils/http');
+
+const limiter = (limit) =>
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many requests, please slow down and try again shortly.' },
+  });
+
+const app = express();
+app.use(helmet());
+app.use(cors({ origin: [process.env.FRONTEND_URL || 'http://localhost:5173', 'http://localhost:5173'] }));
+app.use(limiter(120));
+app.use(express.json({ limit: '20kb' }));
+
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/upload', require('./routes/upload'));
+app.use('/ask', limiter(20), require('./routes/ask'));
+app.use('/insights', limiter(20), require('./routes/insights'));
+
+app.use((req, res, next) => next(httpError(404, 'Not found')));
+
+// Central error handler: always { error }, never a stack trace.
+app.use((err, req, res, next) => {
+  let status = err.status || 500;
+  let message = err.message;
+  if (err.name === 'MulterError') {
+    status = 400;
+    message = err.code === 'LIMIT_FILE_SIZE' ? 'File too large (max 10 MB)' : 'Only PDF or TXT files allowed';
+  } else if (err.type === 'entity.too.large') {
+    status = 413;
+    message = 'Request body too large';
+  } else if (err.type === 'entity.parse.failed') {
+    status = 400;
+    message = 'Invalid JSON body';
+  }
+  if (status >= 500) {
+    console.error('Unhandled error:', err.message); // message only: never log keys or document text
+    message = 'Something went wrong on the server';
+  }
+  res.status(status).json({ error: message });
+});
+
+module.exports = { app, limiter };
