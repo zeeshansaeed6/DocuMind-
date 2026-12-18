@@ -8,6 +8,11 @@ export const DEFAULT_LANGUAGES = [
   { code: 'te-IN', label: 'Telugu' },
 ];
 
+/** The chat UI passes the selected code as language/lang; direct users may pass value. */
+export function resolveLanguage({ value, language, lang } = {}) {
+  return value ?? language ?? lang ?? 'en-IN';
+}
+
 /** Subscribe to browser speechSynthesis voices and return an unsubscribe function. */
 export function subscribeVoices(onVoices) {
   const synth = getSpeechSynthesis();
