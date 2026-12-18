@@ -23,6 +23,12 @@ test('gemini: sends key in header, wraps document, returns answer', async () => 
   assert.match(opts.body, /English/);
 });
 
+test('counting questions get exact counts added to the prompt', async () => {
+  const f = mock.method(globalThis, 'fetch', reply(200, gemini('3')));
+  await llm.generateAnswer({ documentText: 'Zeeshan, hi.\nZeeshan again.', question: 'How many times was Zeeshan mentioned?', language: 'en-IN' });
+  assert.match(f.mock.calls[0].arguments[1].body, /EXACT COUNTS[^]*zeeshan.*2 occurrences/);
+});
+
 test('openai: uses bearer auth and chat messages', async () => {
   process.env.LLM_PROVIDER = 'openai';
   process.env.OPENAI_API_KEY = 'k2';
