@@ -38,6 +38,7 @@ export default function ChatWindow({
   docExpired,
   incognito,
   language,
+  autoPlayMessageId,
   onQuickAction,
   onDismissError,
   onRequestUpload,
@@ -123,6 +124,7 @@ export default function ChatWindow({
                 key={message.id}
                 message={message}
                 language={language}
+                autoPlay={message.id === autoPlayMessageId}
                 isLatestAssistant={index === latestAssistantIndex}
               />
             ))}

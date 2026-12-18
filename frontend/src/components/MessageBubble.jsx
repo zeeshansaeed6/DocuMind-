@@ -65,7 +65,7 @@ function formatMessageTime(iso) {
   return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
-export default function MessageBubble({ message, language, isLatestAssistant = false }) {
+export default function MessageBubble({ message, language, autoPlay = false, isLatestAssistant = false }) {
   const isUser = message.role === 'user';
 
   return (
@@ -107,6 +107,7 @@ export default function MessageBubble({ message, language, isLatestAssistant = f
           >
             <VoiceControls
               text={message.text}
+              autoPlay={autoPlay}
               language={message.language || language}
               lang={message.language || language}
               isLatest={isLatestAssistant}

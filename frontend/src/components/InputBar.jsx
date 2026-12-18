@@ -10,6 +10,7 @@ export default function InputBar({
   docExpired = false,
   language = 'en-IN',
   onSend,
+  onInterrupt,
 }) {
   const [question, setQuestion] = useState('');
   const textareaRef = useRef(null);
@@ -39,6 +40,7 @@ export default function InputBar({
   };
 
   const handleMicStart = () => {
+    onInterrupt?.(); // stop any spoken answer so the mic does not hear it
     draftBeforeMicRef.current = question.trim();
   };
 
