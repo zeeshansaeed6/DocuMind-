@@ -1,0 +1,34 @@
+# Render Blueprint for the DocuMind backend. Secrets use sync:false: you type them in the Render dashboard, they are never stored in git.
+services:
+  - type: web
+    name: documind-backend
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: 1
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: MONGODB_DB
+        value: documind
+      - key: ELEVENLABS_MODEL
+        value: eleven_multilingual_v2
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: FRONTEND_URL # exact Vercel URL, e.g. https://documind.vercel.app (no trailing slash)
+        sync: false

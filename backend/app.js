@@ -22,7 +22,8 @@ app.use(helmet());
 // Strict origin allowlist, only the methods and headers the app uses, no credentials.
 app.use(
   cors({
-    origin: [process.env.FRONTEND_URL || 'http://localhost:5173', 'http://localhost:5173'],
+    // localhost is only allowed outside production, so a deployed API accepts just FRONTEND_URL
+    origin: [process.env.FRONTEND_URL || 'http://localhost:5173', ...(process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173'])],
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'X-Client-Id'],
     maxAge: 600,

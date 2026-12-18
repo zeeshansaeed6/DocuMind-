@@ -48,3 +48,21 @@ test('errors never leak stack traces or paths', async () => {
   assert.deepStrictEqual(Object.keys(res.body), ['error']);
   assert.ok(!/at |node_modules|\\\\|\.js/.test(res.body.error));
 });
+
+test('in production only FRONTEND_URL is an allowed origin', async () => {
+  const saved = { env: process.env.NODE_ENV, url: process.env.FRONTEND_URL };
+  process.env.NODE_ENV = 'production';
+  process.env.FRONTEND_URL = 'https://documind-demo.vercel.app';
+  try {
+    delete require.cache[require.resolve('../app')];
+    const { app: prodApp } = require('../app');
+    const ok = await request(prodApp).get('/health').set('Origin', 'https://documind-demo.vercel.app');
+    assert.strictEqual(ok.headers['access-control-allow-origin'], 'https://documind-demo.vercel.app');
+    const local = await request(prodApp).get('/health').set('Origin', 'http://localhost:5173');
+    assert.strictEqual(local.headers['access-control-allow-origin'], undefined);
+  } finally {
+    process.env.NODE_ENV = saved.env;
+    if (saved.url === undefined) delete process.env.FRONTEND_URL; else process.env.FRONTEND_URL = saved.url;
+    delete require.cache[require.resolve('../app')];
+  }
+});

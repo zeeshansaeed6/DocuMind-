@@ -74,6 +74,8 @@ cd frontend && npm run build # Production Vite bundle
 ```
 
 ## Deploying securely
+Step-by-step hosting guide (Render + Vercel + Atlas): see [DEPLOY.md](DEPLOY.md).
+
 The app has no accounts, cookies, OAuth or webhooks, so those parts of a usual checklist do not apply. What you must do at the host:
 
 - **HTTPS only.** Serve both the frontend and the API over HTTPS and redirect HTTP to HTTPS (most hosts do this with one switch). The API already sends HSTS.
