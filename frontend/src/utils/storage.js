@@ -63,3 +63,13 @@ export function upsertSession(sessions, session) {
 export function deleteSessionById(sessions, sessionId) {
   return sessions.filter((item) => item.id !== sessionId);
 }
+
+/** Combine browser and server sessions: one per id, the newer one wins, newest first. */
+export function mergeSessions(local, remote) {
+  const byId = new Map();
+  for (const s of [...local, ...remote]) {
+    const current = byId.get(s.id);
+    if (!current || (s.updatedAt || '') > (current.updatedAt || '')) byId.set(s.id, s);
+  }
+  return [...byId.values()].sort((a, b) => ((a.updatedAt || '') < (b.updatedAt || '') ? 1 : -1)).slice(0, MAX_SESSIONS);
+}

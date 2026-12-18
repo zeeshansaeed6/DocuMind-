@@ -1,6 +1,6 @@
 // OWNER: Frontend UI. Main layout composing Header, HistorySidebar, UploadPanel, ChatWindow, and InputBar.
-import { useMemo, useRef, useState } from 'react';
-import { askQuestion, getInsights, uploadFile } from './api/client.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { askQuestion, deleteSessionRemote, fetchHistory, getInsights, saveSessionRemote, uploadFile } from './api/client.js';
 import { formatInsights } from './utils/formatInsights.js';
 import ChatWindow from './components/ChatWindow.jsx';
 import Header from './components/Header.jsx';
@@ -12,6 +12,7 @@ import {
   createSession,
   deleteSessionById,
   loadHistory,
+  mergeSessions,
   saveHistory,
   upsertSession,
 } from './utils/storage.js';
@@ -41,6 +42,25 @@ export default function App() {
   const [askError, setAskError] = useState('');
   const [docExpired, setDocExpired] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Pull saved chats from the server, merge with this browser's copy, and push up anything the server lacks.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const remote = await fetchHistory();
+      if (cancelled || !remote) return;
+      const merged = mergeSessions(loadHistory(), remote);
+      setSessions(merged);
+      saveHistory(merged);
+      const remoteById = new Map(remote.map((s) => [s.id, s]));
+      merged
+        .filter((s) => !remoteById.has(s.id) || remoteById.get(s.id).updatedAt < s.updatedAt)
+        .forEach(saveSessionRemote);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const fileInputRef = useRef(null);
   const pendingSessionRef = useRef(null);
@@ -75,6 +95,7 @@ export default function App() {
     setSessions(nextSessions);
     setActiveSessionId(updatedSession.id);
     saveHistory(nextSessions);
+    saveSessionRemote(updatedSession);
     return updatedSession.id;
   };
 
@@ -85,7 +106,7 @@ export default function App() {
     setDocExpired(false);
 
     try {
-      const data = await uploadFile(file);
+      const data = await uploadFile(file, { incognito });
       const nextDoc = {
         docId: data.docId,
         fileName: data.fileName,
@@ -196,6 +217,7 @@ export default function App() {
     const nextSessions = deleteSessionById(sessions, sessionId);
     setSessions(nextSessions);
     saveHistory(nextSessions);
+    deleteSessionRemote(sessionId);
     if (sessionId === activeSessionId) {
       resetWorkspace();
     }

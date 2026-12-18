@@ -2,10 +2,10 @@
 const documents = require('../store/documents');
 const { httpError } = require('../utils/http');
 
-function requireDocument(body) {
+async function requireDocument(body) {
   const docId = body?.docId;
   if (typeof docId !== 'string' || !docId) throw httpError(400, 'docId is required');
-  const doc = documents.get(docId);
+  const doc = await documents.get(docId);
   if (!doc) throw httpError(404, 'Document not found or expired. Please upload it again.');
   return doc;
 }
