@@ -1,5 +1,6 @@
 // OWNER: Frontend UI (language slot: Voice). Header with brand, active doc badge, incognito toggle, and language slot.
 import LanguageSelector from './LanguageSelector.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 export default function Header({
   activeDoc,
@@ -9,6 +10,8 @@ export default function Header({
   historyCount = 0,
   language,
   onLanguageChange,
+  theme = 'system',
+  onThemeChange,
 }) {
   return (
     <header className={`app-header ${incognito ? 'is-incognito' : ''}`}>
@@ -52,6 +55,8 @@ export default function Header({
             onChange={onLanguageChange}
           />
         </div>
+
+        <ThemeToggle theme={theme} onChange={onThemeChange} />
 
         <button
           type="button"

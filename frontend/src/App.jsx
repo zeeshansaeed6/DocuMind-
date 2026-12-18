@@ -6,7 +6,9 @@ import ChatWindow from './components/ChatWindow.jsx';
 import Header from './components/Header.jsx';
 import HistorySidebar from './components/HistorySidebar.jsx';
 import InputBar from './components/InputBar.jsx';
+import QuickActions from './components/QuickActions.jsx';
 import UploadPanel from './components/UploadPanel.jsx';
+import { applyTheme, loadTheme } from './utils/theme.js';
 import { getSpeechSynthesis } from './hooks/useSpeechSynthesis.js';
 import { stopServerAudio } from './utils/serverAudio.js';
 import {
@@ -35,6 +37,8 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [incognito, setIncognito] = useState(false);
   const [language, setLanguage] = useState('en-IN');
+  const [theme, setTheme] = useState(() => loadTheme());
+  useEffect(() => applyTheme(theme), [theme]);
   // Only a freshly generated answer is read aloud automatically, never one loaded from history.
   const [autoPlayMessageId, setAutoPlayMessageId] = useState(null);
 
@@ -248,6 +252,8 @@ export default function App() {
         historyCount={sessions.length}
         language={language}
         onLanguageChange={setLanguage}
+        theme={theme}
+        onThemeChange={setTheme}
       />
 
       <div className="app-body">
@@ -263,39 +269,49 @@ export default function App() {
         />
 
         <main className="workspace">
-          <UploadPanel
-            activeDoc={activeDoc}
-            isUploading={isUploading}
-            uploadError={uploadError}
-            onUpload={handleUpload}
-            onClearError={() => setUploadError('')}
-            fileInputRef={fileInputRef}
-          />
+          <aside className="doc-rail" aria-label="Document">
+            <UploadPanel
+              activeDoc={activeDoc}
+              isUploading={isUploading}
+              uploadError={uploadError}
+              onUpload={handleUpload}
+              onClearError={() => setUploadError('')}
+              fileInputRef={fileInputRef}
+            />
+            {activeDoc && (
+              <QuickActions
+                isAsking={isAsking}
+                docExpired={docExpired}
+                onQuickAction={handleSendQuestion}
+              />
+            )}
+          </aside>
 
-          <ChatWindow
-            activeDoc={activeDoc}
-            messages={messages}
-            isAsking={isAsking}
-            askError={askError}
-            docExpired={docExpired}
-            incognito={incognito}
-            language={language}
-            autoPlayMessageId={autoPlayMessageId}
-            onQuickAction={handleSendQuestion}
-            onDismissError={() => setAskError('')}
-            onRequestUpload={handleRequestUpload}
-            onUploadSample={handleUpload}
-            isUploading={isUploading}
-          />
+          <div className="conversation">
+            <ChatWindow
+              activeDoc={activeDoc}
+              messages={messages}
+              isAsking={isAsking}
+              askError={askError}
+              docExpired={docExpired}
+              incognito={incognito}
+              language={language}
+              autoPlayMessageId={autoPlayMessageId}
+              onDismissError={() => setAskError('')}
+              onRequestUpload={handleRequestUpload}
+              onUploadSample={handleUpload}
+              isUploading={isUploading}
+            />
 
-          <InputBar
-            hasDocument={Boolean(activeDoc?.docId)}
-            isAsking={isAsking}
-            docExpired={docExpired}
-            language={language}
-            onSend={handleSendQuestion}
-            onInterrupt={stopSpeech}
-          />
+            <InputBar
+              hasDocument={Boolean(activeDoc?.docId)}
+              isAsking={isAsking}
+              docExpired={docExpired}
+              language={language}
+              onSend={handleSendQuestion}
+              onInterrupt={stopSpeech}
+            />
+          </div>
         </main>
       </div>
     </div>
