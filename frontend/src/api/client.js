@@ -1,5 +1,5 @@
 // OWNER: Frontend UI. All backend calls live here. No API keys in the frontend.
-const API = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+const API = (import.meta.env?.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
 async function handle(res) {
   let data = {};
@@ -86,6 +86,23 @@ function getClientId() {
 }
 
 const historyHeaders = () => ({ 'Content-Type': 'application/json', 'X-Client-Id': getClientId() });
+
+/** Ask the backend to read text aloud. Returns an audio Blob; throws an Error with .status when it cannot. */
+export async function fetchSpeech(text) {
+  const res = await fetch(`${API}/speak`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+  if (!res.ok) {
+    let message = 'Voice unavailable';
+    try {
+      message = (await res.json()).error || message;
+    } catch {
+      // body was not JSON
+    }
+    const err = new Error(message);
+    err.status = res.status;
+    throw err;
+  }
+  return res.blob();
+}
 
 // The three history calls never throw: if the server is unreachable, LocalStorage keeps working on its own.
 export async function fetchHistory() {

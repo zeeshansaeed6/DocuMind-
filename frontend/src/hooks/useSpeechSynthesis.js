@@ -1,6 +1,14 @@
 // OWNER: Voice. Wraps window.speechSynthesis (speak, pause, resume, repeat, stop, language).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { subscribeVoices } from '../utils/voiceSupport.js';
+import {
+  isServerAudioActive,
+  pauseServerAudio,
+  playServerSpeech,
+  resumeServerAudio,
+  serverSpeechDisabled,
+  stopServerAudio,
+} from '../utils/serverAudio.js';
 
 const UNSUPPORTED_MESSAGE = 'Voice playback is not supported in this browser.';
 
@@ -92,6 +100,14 @@ export function chunkText(text, maxLength = 200) {
   return chunks;
 }
 
+/** Keep server speech under the backend limit (2500 characters), cutting at a sentence end when possible. */
+export function clipForServer(text, max = 2500) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '), cut.lastIndexOf('। '));
+  return end > max / 2 ? cut.slice(0, end + 1) : cut;
+}
+
 /** Pick the best matching voice for a BCP-47 language tag (exact match first, then base language). */
 export function selectVoice(voices, lang = 'en-IN') {
   if (!Array.isArray(voices) || voices.length === 0 || !lang) return null;
@@ -143,6 +159,7 @@ export default function useSpeechSynthesis({ lang = 'en-IN', enabled = true } = 
 
   const stop = useCallback(() => {
     sessionIdRef.current += 1;
+    stopServerAudio();
     const synth = getSpeechSynthesis();
     if (synth) {
       try {
@@ -185,6 +202,7 @@ export default function useSpeechSynthesis({ lang = 'en-IN', enabled = true } = 
       setSpeaking(true);
       setPaused(false);
 
+      const startBrowserVoice = () => {
       const availableVoices = voicesRef.current.length > 0
         ? voicesRef.current
         : (synth.getVoices ? synth.getVoices() : []);
@@ -221,6 +239,22 @@ export default function useSpeechSynthesis({ lang = 'en-IN', enabled = true } = 
       };
 
       speakChunk(0);
+      };
+
+      // Natural voice first (backend / ElevenLabs); the browser voice is the fallback when it is off, blocked or fails.
+      if (!serverSpeechDisabled()) {
+        setWarning(null);
+        playServerSpeech(clipForServer(plain), () => sessionIdRef.current === activeSession).then((result) => {
+          if (sessionIdRef.current !== activeSession) return;
+          if (result === 'failed') startBrowserVoice();
+          else {
+            setSpeaking(false); // ended, or stopped by another answer or the interrupt button
+            setPaused(false);
+          }
+        });
+        return true;
+      }
+      startBrowserVoice();
       return true;
     },
     [lang]
@@ -228,15 +262,19 @@ export default function useSpeechSynthesis({ lang = 'en-IN', enabled = true } = 
 
   const pause = useCallback(() => {
     const synth = getSpeechSynthesis();
-    if (!synth || !speaking || paused) return;
-    synth.pause();
+    if (!speaking || paused) return;
+    if (isServerAudioActive()) pauseServerAudio();
+    else if (synth) synth.pause();
+    else return;
     setPaused(true);
   }, [paused, speaking]);
 
   const resume = useCallback(() => {
     const synth = getSpeechSynthesis();
-    if (!synth || !paused) return;
-    synth.resume();
+    if (!paused) return;
+    if (isServerAudioActive()) resumeServerAudio();
+    else if (synth) synth.resume();
+    else return;
     setPaused(false);
   }, [paused]);
 
