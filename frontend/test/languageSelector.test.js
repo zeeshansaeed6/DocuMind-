@@ -4,10 +4,16 @@ import { annotateLanguages, DEFAULT_LANGUAGES, resolveLanguage } from '../src/ut
 
 const BACKEND_LANG_PATTERN = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 
-test('DEFAULT_LANGUAGES codes match backend /ask language validation', () => {
-  assert.ok(DEFAULT_LANGUAGES.length >= 4);
+test('DEFAULT_LANGUAGES codes are unique and match backend /ask language validation', () => {
+  assert.ok(DEFAULT_LANGUAGES.length >= 12);
+  const codes = new Set();
   for (const item of DEFAULT_LANGUAGES) {
     assert.match(item.code, BACKEND_LANG_PATTERN);
+    assert.ok(!codes.has(item.code), `Duplicate language code: ${item.code}`);
+    codes.add(item.code);
+  }
+  for (const expected of ['en-IN', 'hi-IN', 'es-ES', 'fr-FR', 'de-DE', 'ja-JP']) {
+    assert.ok(codes.has(expected), `Missing expected language: ${expected}`);
   }
 });
 

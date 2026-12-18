@@ -3,9 +3,21 @@ import { getSpeechSynthesis, selectVoice } from '../hooks/useSpeechSynthesis.js'
 
 export const DEFAULT_LANGUAGES = [
   { code: 'en-IN', label: 'English (India)' },
+  { code: 'en-US', label: 'English (US)' },
   { code: 'hi-IN', label: 'Hindi' },
   { code: 'ur-IN', label: 'Urdu' },
   { code: 'te-IN', label: 'Telugu' },
+  { code: 'ta-IN', label: 'Tamil' },
+  { code: 'mr-IN', label: 'Marathi' },
+  { code: 'bn-IN', label: 'Bengali' },
+  { code: 'es-ES', label: 'Spanish' },
+  { code: 'fr-FR', label: 'French' },
+  { code: 'de-DE', label: 'German' },
+  { code: 'pt-BR', label: 'Portuguese' },
+  { code: 'ar-SA', label: 'Arabic' },
+  { code: 'ja-JP', label: 'Japanese' },
+  { code: 'zh-CN', label: 'Chinese' },
+  { code: 'ko-KR', label: 'Korean' },
 ];
 
 /** The chat UI passes the selected code as language/lang; direct users may pass value. */
