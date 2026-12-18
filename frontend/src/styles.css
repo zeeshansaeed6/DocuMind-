@@ -595,3 +595,102 @@ button.use-case-card:disabled { opacity: 0.55; }
   .composer .quick-actions-list { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
   .composer .use-case-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* =====================================================================
+   Phone refinements (max-width 640px only; desktop and tablet unchanged)
+   ===================================================================== */
+@media (max-width: 640px) {
+  html { -webkit-tap-highlight-color: transparent; }
+  button, select, summary { touch-action: manipulation; }
+
+  /* one compact header row: menu, mark, language, theme, incognito */
+  .app-header { flex-wrap: nowrap; padding: 8px 10px; gap: 8px; }
+  .header-left { flex: none; gap: 6px; }
+  .header-right { width: auto; flex: 1; min-width: 0; justify-content: flex-end; gap: 6px; }
+  .brand-title, .brand-subtitle { display: none; }
+  .brand-mark { width: 30px; height: 30px; }
+  .icon-btn { width: 40px; height: 40px; }
+  .language-selector { min-width: 0; flex: 0 1 auto; }
+  .language-selector select { max-width: 104px; min-height: 40px; padding: 6px 24px 6px 10px; font-size: 16px; background-position: right 8px center; text-overflow: ellipsis; }
+  .theme-toggle { flex: none; }
+  .theme-toggle button { width: 28px; height: 34px; }
+  .incognito-toggle { flex: none; min-height: 40px; min-width: 40px; padding: 6px 12px; justify-content: center; }
+
+  /* home: tighter hero so the input and samples sit higher */
+  .conversation.is-home { padding-top: 4px; }
+  .empty-state.hero { padding-top: 8px; }
+  .voice-orb { width: 68px; height: 68px; margin-bottom: 12px; }
+  .voice-orb .core { width: 48px; height: 48px; gap: 3px; }
+  .voice-orb .core i { width: 2.5px; }
+  .empty-state.hero h2 { font-size: 1.75rem; margin-bottom: 8px; }
+  .empty-state .muted-text { font-size: 0.9rem; line-height: 1.5; }
+  .empty-state h2 { font-size: 1.3rem; }
+
+  /* conversation */
+  .messages-list { gap: 20px; }
+  .message-body { font-size: 1.02rem; line-height: 1.68; }
+  .bubble-list { padding-left: 1.15rem; }
+  .message-bubble.is-user { padding: 9px 15px; }
+  .user-text { font-size: 1rem; }
+  .voice-controls { gap: 6px; }
+  .voice-controls button { min-height: 38px; padding: 3px 13px; }
+  .voice-status { flex-basis: 100%; margin-left: 2px; }
+  .qa-answer summary { min-height: 36px; padding: 4px 14px; }
+
+  /* attached document: one slim line */
+  .upload-panel .active-doc-card { padding: 6px 8px 6px 10px; margin-bottom: 8px; border-radius: 12px; }
+  .upload-panel .active-doc-main { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; }
+  .upload-panel .active-doc-info { flex: 1; min-width: 0; gap: 8px; }
+  .upload-panel .doc-badge { width: 28px; height: 28px; border-radius: 7px; font-size: 0.52rem; }
+  .upload-panel .active-doc-meta { flex: 1; min-width: 0; }
+  .upload-panel .active-doc-title-row { min-width: 0; }
+  .upload-panel .active-doc-card .muted-text { display: none; }
+  .upload-panel .active-doc-actions { margin-left: 0; flex: none; flex-wrap: nowrap; gap: 4px; }
+  .upload-panel .active-doc-actions .secondary-btn { flex: none; min-height: 38px; padding: 4px 10px; }
+  .upload-panel .upload-loading { padding: 10px 12px; }
+
+  /* composer: text on top, "+" left and Mic/Send right underneath */
+  .input-row { flex-wrap: wrap; align-items: center; padding: 8px 8px 8px 12px; border-radius: 22px; gap: 6px; }
+  .question-textarea { order: 0; flex: 1 1 100%; min-height: 44px; padding: 8px 2px 4px; font-size: 16px; }
+  .question-textarea::placeholder { font-size: 0.9em; }
+  .attach-btn { order: 1; width: 44px; height: 44px; }
+  .input-actions { order: 2; width: auto; margin-left: auto; gap: 6px; }
+  .send-btn { flex: none; min-height: 44px; padding: 0 18px; }
+  .mic-control button { min-height: 44px; }
+  .input-counter { padding-top: 4px; }
+
+  /* quick actions and samples */
+  .composer .quick-actions-bar { padding-top: 10px; }
+  .composer .quick-actions-list { margin-inline: -12px; padding: 2px 12px 8px; gap: 6px; scroll-snap-type: x proximity; scroll-padding-inline: 12px; -webkit-overflow-scrolling: touch; }
+  .composer .quick-action-btn { min-height: 40px; padding: 6px 15px; scroll-snap-align: start; }
+  .composer .use-case-grid { gap: 8px; margin-top: 12px; }
+  .composer button.use-case-card { padding: 10px 12px; min-height: 76px; }
+  .composer .uc-icon { width: 28px; height: 28px; }
+  .composer .use-case-card strong { font-size: 0.95rem; }
+
+  /* keep clear of the home indicator and the on-screen keyboard */
+  .conversation { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .alert-banner { margin-top: 8px; font-size: 0.84rem; }
+  .drop-overlay { margin: 8px; }
+
+  /* history drawer: solid enough to read over the page */
+  .history-sidebar { width: min(310px, 88vw); background: color-mix(in srgb, var(--paper) 96%, transparent); }
+  .history-open-btn { min-height: 52px; }
+  .history-delete-btn { width: 44px; }
+  .sidebar-header .secondary-btn { min-height: 40px; }
+  .mobile-close-btn { width: 40px; height: 40px; }
+}
+
+@media (max-width: 360px) {
+  .app-header { padding: 6px 8px; gap: 6px; }
+  .language-selector select { max-width: 86px; }
+  .theme-toggle button { width: 25px; }
+  .incognito-toggle { min-width: 36px; padding: 6px 9px; }
+  .upload-panel .status-pill { display: none; }
+  .question-textarea::placeholder { font-size: 0.8em; }
+  .empty-state.hero h2 { font-size: 1.55rem; }
+  .composer .use-case-grid { grid-template-columns: 1fr 1fr; }
+  .composer button.use-case-card { min-height: 68px; }
+  .attach-btn, .send-btn, .mic-control button { min-height: 42px; }
+  .attach-btn { width: 42px; height: 42px; }
+}
