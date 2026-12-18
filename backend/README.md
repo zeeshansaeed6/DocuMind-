@@ -27,7 +27,7 @@ The server refuses to start if `LLM_PROVIDER`, its key, or its model is missing.
 | `DOC_TTL_MINUTES` | How long an uploaded document is kept | 120 |
 | `LLM_TIMEOUT_MS` | Timeout for one LLM request | 30000 |
 
-Model names in `.env.example` are examples and were not checked against the current provider docs. Pick one from the provider's model list.
+Model names in `.env.example` are examples and can go out of date (Google retired `gemini-2.5-flash` for new keys). If `/ask` returns 500, check the server log for the model error and pick one from the provider's model list.
 
 ### Getting a key
 - Gemini: create a key in Google AI Studio (https://aistudio.google.com/apikey).

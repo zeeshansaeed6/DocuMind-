@@ -52,6 +52,15 @@ test('/ask returns provider errors in { error } shape', async () => {
   assert.deepStrictEqual(Object.keys(res.body), ['error']);
 });
 
+test('/ask shows our own 5xx messages to the client', async () => {
+  mock.method(llm, 'generateAnswer', async () => {
+    throw Object.assign(new Error('The AI took too long to respond.'), { status: 504, expose: true });
+  });
+  const res = await ask({ docId: await uploadDoc(), question: 'hi' });
+  assert.strictEqual(res.status, 504);
+  assert.match(res.body.error, /too long/);
+});
+
 test('unexpected errors are hidden behind a generic 500', async () => {
   mock.method(console, 'error', () => {});
   mock.method(llm, 'generateAnswer', async () => {

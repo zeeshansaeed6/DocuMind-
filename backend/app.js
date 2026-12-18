@@ -41,7 +41,7 @@ app.use((err, req, res, next) => {
     status = 400;
     message = 'Invalid JSON body';
   }
-  if (status >= 500) {
+  if (status >= 500 && !err.expose) {
     console.error('Unhandled error:', err.message); // message only: never log keys or document text
     message = 'Something went wrong on the server';
   }

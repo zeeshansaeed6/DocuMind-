@@ -2,6 +2,7 @@
 function httpError(status, message) {
   const err = new Error(message);
   err.status = status;
+  err.expose = true; // message is safe to show the client
   return err;
 }
 
