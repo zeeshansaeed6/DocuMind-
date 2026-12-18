@@ -102,6 +102,9 @@ export default function UploadPanel({
                 <div className="active-doc-title-row">
                   <strong className="active-doc-name">{activeDoc.fileName}</strong>
                   <span className="status-pill">
+                    {!activeDoc.fromHistory && (
+                      <svg className="tick" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                    )}
                     {activeDoc.fromHistory ? 'Saved chat' : 'Ready'}
                   </span>
                 </div>
