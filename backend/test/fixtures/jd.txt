@@ -1,0 +1,11 @@
+Job Title: Junior Backend Engineer, Orbit Labs
+
+Responsibilities
+- Build and maintain REST APIs using Node.js.
+- Write unit tests and review code from teammates.
+- Work with the product team to plan features.
+
+Requirements
+- 1 to 2 years of experience with Node.js and SQL or MongoDB.
+- Good understanding of HTTP, authentication and error handling.
+- Nice to have: Docker and CI/CD experience.
