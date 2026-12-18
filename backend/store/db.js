@@ -14,7 +14,12 @@ async function ensureTtlIndex(documents) {
     await documents.createIndex({ createdAt: 1 }, { expireAfterSeconds });
   } catch (err) {
     if (err.codeName !== 'IndexOptionsConflict' && err.codeName !== 'IndexKeySpecsConflict') throw err;
-    await db.command({ collMod: 'documents', index: { keyPattern: { createdAt: 1 }, expireAfterSeconds } });
+    try {
+      await db.command({ collMod: 'documents', index: { keyPattern: { createdAt: 1 }, expireAfterSeconds } });
+    } catch (e) {
+      // Atlas users without collMod cannot change the expiry. The old expiry still works, so keep starting instead of crashing.
+      console.warn('Could not update the document expiry index, keeping the existing one:', e.message);
+    }
   }
 }
 
