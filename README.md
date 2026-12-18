@@ -30,3 +30,8 @@ Add your Gemini/OpenAI key to `backend/.env`. Never commit `.env`.
 | Backend & AI | `feature/backend` | `backend/` |
 | Chat UI | `feature/frontend-ui` | upload, chat, history, incognito, `api/client.js` |
 | Voice | `feature/voice` | VoiceControls, LanguageSelector, speech hooks, mic button |
+
+## Contributors
+- [Zeeshan Saeed](https://github.com/zeeshansaeed6): backend and AI
+- [Ashwin Kumar](https://github.com/Ashwin007-ai): voice input and output
+- [MdSuaif](https://github.com/MdSuaif): chat UI, upload, history and incognito
