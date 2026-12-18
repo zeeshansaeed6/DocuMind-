@@ -17,6 +17,7 @@ export default function HistorySidebar({
   activeSessionId,
   incognito,
   isOpen,
+  collapsed = false,
   onClose,
   onSelectSession,
   onDeleteSession,
@@ -33,7 +34,9 @@ export default function HistorySidebar({
       )}
 
       <aside
-        className={`history-sidebar ${isOpen ? 'is-open' : ''} ${incognito ? 'is-incognito' : ''}`}
+        className={`history-sidebar ${isOpen ? 'is-open' : ''} ${collapsed ? 'is-collapsed' : ''} ${incognito ? 'is-incognito' : ''}`}
+        aria-hidden={collapsed && !isOpen ? 'true' : undefined}
+        inert={collapsed && !isOpen ? '' : undefined}
         aria-label="Chat history"
       >
         <div className="sidebar-header">
