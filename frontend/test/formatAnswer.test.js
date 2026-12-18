@@ -1,0 +1,32 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseAnswerBlocks, splitInlineBold } from '../src/utils/formatAnswer.js';
+
+test('parseAnswerBlocks splits paragraphs, unordered lists, and ordered lists', () => {
+  const input = [
+    'Overview of the meeting.',
+    'Second line in paragraph.',
+    '',
+    '- Action item one',
+    '* Action item two',
+    '',
+    '1. First step',
+    '2) Second step',
+  ].join('\n');
+
+  assert.deepEqual(parseAnswerBlocks(input), [
+    { type: 'paragraph', lines: ['Overview of the meeting.', 'Second line in paragraph.'] },
+    { type: 'ul', items: ['Action item one', 'Action item two'] },
+    { type: 'ol', items: ['First step', 'Second step'] },
+  ]);
+});
+
+test('splitInlineBold extracts bold segments safely', () => {
+  assert.deepEqual(splitInlineBold('Key **skill** is **React**.'), [
+    { text: 'Key ', bold: false },
+    { text: 'skill', bold: true },
+    { text: ' is ', bold: false },
+    { text: 'React', bold: true },
+    { text: '.', bold: false },
+  ]);
+});
