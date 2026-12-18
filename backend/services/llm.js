@@ -43,6 +43,18 @@ function languageName(code) {
   }
 }
 
+// Script instruction so speech engines get native text (Urdu is easily written in Devanagari or Latin by mistake).
+const SCRIPTS = {
+  hi: 'Devanagari', mr: 'Devanagari', te: 'Telugu', ta: 'Tamil', bn: 'Bengali',
+  gu: 'Gujarati', kn: 'Kannada', ml: 'Malayalam', pa: 'Gurmukhi',
+  ur: 'Urdu script, using Arabic-style letters such as اردو, right to left, NOT Devanagari',
+};
+
+function scriptNote(code) {
+  const script = SCRIPTS[code.split('-')[0].toLowerCase()];
+  return script ? `, written in ${script} script (the writing system itself), not in Latin letters` : '';
+}
+
 // Keeps the start (70%) and end (30%) of a long document.
 function fitDocument(text) {
   const max = Number(process.env.MAX_DOC_CHARS) || 200000;
@@ -54,7 +66,7 @@ function fitDocument(text) {
 }
 
 function buildUserMessage({ documentText, question, language }) {
-  return `<document>\n${documentText}\n</document>\n\nReply in ${languageName(language)} (${language}).\n\nUser question: ${question}`;
+  return `<document>\n${documentText}\n</document>\n\nReply in ${languageName(language)} (${language})${scriptNote(language)}.\n\nUser question: ${question}\n\nReminder: your whole answer must be in ${languageName(language)}${scriptNote(language)}.`;
 }
 
 function log(detail) {

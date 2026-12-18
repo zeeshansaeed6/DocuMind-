@@ -29,6 +29,14 @@ test('counting questions get exact counts added to the prompt', async () => {
   assert.match(f.mock.calls[0].arguments[1].body, /EXACT COUNTS[^]*zeeshan.*2 occurrences/);
 });
 
+test('non-Latin languages ask for their own script', async () => {
+  const f = mock.method(globalThis, 'fetch', reply(200, gemini('ok')));
+  await llm.generateAnswer({ ...input, language: 'ur-IN' });
+  await llm.generateAnswer({ ...input, language: 'en-IN' });
+  assert.match(f.mock.calls[0].arguments[1].body, /Arabic-style letters/);
+  assert.doesNotMatch(f.mock.calls[1].arguments[1].body, /written in .* script/);
+});
+
 test('openai: uses bearer auth and chat messages', async () => {
   process.env.LLM_PROVIDER = 'openai';
   process.env.OPENAI_API_KEY = 'k2';
