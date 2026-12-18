@@ -27,7 +27,9 @@ export default function Header({
         </button>
 
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">D</span>
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" /></svg>
+          </span>
           <div>
             <h1 className="brand-title">DocuMind</h1>
             <p className="brand-subtitle">AI Document Assistant</p>
