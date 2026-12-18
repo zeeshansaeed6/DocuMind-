@@ -1511,3 +1511,48 @@ body {
 .input-bar { box-shadow: none; padding-top: 6px; }
 .input-bar::before, .input-bar::after { content: none; }
 .mic-button-slot button, .input-actions button { border-radius: 12px; }
+
+/* ===== UX laws =====
+   Easing: ease-out-expo (cubic-bezier(.22,1,.36,1)) for things that arrive, 140-280 ms.
+   Doherty: every action shows a response well under 400 ms (typing indicator and spinner are instant).
+   Frequency: the more often a control is used, the less it moves. Chips, bubbles, history rows: almost nothing.
+   Rare moments (welcome orb, upload success tick, error stop) get the expressive motion. */
+:root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* High frequency: calm down */
+.quick-action-btn:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); transform: none; box-shadow: none; }
+.history-item:hover { transform: none; }
+.message-row { animation-duration: 0.14s; }
+
+/* Hick: "More" expands in the same row, it does not replace the chips */
+.quick-action-btn.more-btn { background: transparent; border-style: dashed; color: var(--text-muted); }
+.quick-action-btn { animation: chip-in 0.2s var(--ease-out) both; }
+@keyframes chip-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Expand the same element, crossfade the icon: Send arrow becomes a spinner in place */
+.send-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; justify-content: center; }
+.send-ico { position: relative; display: inline-block; width: 16px; height: 16px; }
+.send-ico svg, .send-ico .ico-spin { position: absolute; inset: 0; transition: opacity 0.16s ease, transform 0.2s var(--ease-out); }
+.send-ico .ico-spin { opacity: 0; border: 2px solid rgba(255, 255, 255, 0.45); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; transform: scale(0.6); }
+.send-ico.is-busy svg { opacity: 0; transform: scale(0.6); }
+.send-ico.is-busy .ico-spin { opacity: 1; transform: scale(1); }
+.mic-button-slot button, .quick-action-btn { min-height: 44px; }
+.send-btn:disabled .send-ico { opacity: 0.6; }
+
+/* Confirm success so you feel it: the tick draws itself once, the pill gives one soft pop */
+.status-pill { display: inline-flex; align-items: center; gap: 5px; animation: pill-pop 0.34s var(--ease-out) both; }
+.status-pill .tick path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw 0.32s 0.12s var(--ease-out) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pill-pop { 0% { transform: scale(0.8); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+
+/* Hard stop when something is broken: one short, decisive nudge, no bounce-back */
+.alert-banner.is-error { animation: stop 0.26s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+@keyframes stop { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-action-btn, .status-pill, .alert-banner.is-error, .message-row { animation: none; }
+  .status-pill .tick path { animation: none; stroke-dashoffset: 0; }
+  .send-ico .ico-spin { animation: none; }
+}
+.send-btn:disabled .ico-spin { border-color: var(--primary-border); border-top-color: var(--primary); }
+.send-btn:disabled .send-ico.is-busy ~ * { color: var(--text-muted); }

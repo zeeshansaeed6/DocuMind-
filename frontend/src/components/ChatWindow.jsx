@@ -1,5 +1,5 @@
 // OWNER: Frontend UI. Chat window with quick actions, message bubbles, loading indicator, and auto-scroll.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import MessageBubble from './MessageBubble.jsx';
 import SampleDocs from './SampleDocs.jsx';
 
@@ -44,6 +44,9 @@ export const QUICK_ACTIONS = [
   },
 ];
 
+// Hick's law: show the few most-used actions and expand the rest in the same row.
+const PRIMARY_ACTIONS = ['summarize', 'key-points', 'explain', 'quiz', 'insights'];
+
 export default function ChatWindow({
   activeDoc,
   messages,
@@ -60,6 +63,8 @@ export default function ChatWindow({
   isUploading = false,
 }) {
   const bottomRef = useRef(null);
+  const [showAllActions, setShowAllActions] = useState(false);
+  const visibleActions = showAllActions ? QUICK_ACTIONS : QUICK_ACTIONS.filter((a) => PRIMARY_ACTIONS.includes(a.id));
 
   useEffect(() => {
     if (messages.length === 0 && !isAsking) return; // keep the welcome screen at the top
@@ -86,7 +91,7 @@ export default function ChatWindow({
         <div className="quick-actions-bar" aria-label="Quick actions">
           <span className="quick-actions-label">Quick actions:</span>
           <div className="quick-actions-list">
-            {QUICK_ACTIONS.map((action) => (
+            {visibleActions.map((action) => (
               <button
                 key={action.id}
                 type="button"
@@ -97,6 +102,14 @@ export default function ChatWindow({
                 {action.label}
               </button>
             ))}
+            <button
+              type="button"
+              className="quick-action-btn more-btn"
+              aria-expanded={showAllActions}
+              onClick={() => setShowAllActions((v) => !v)}
+            >
+              {showAllActions ? 'Less' : 'More'}
+            </button>
           </div>
         </div>
       )}
