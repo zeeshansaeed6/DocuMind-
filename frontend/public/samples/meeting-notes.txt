@@ -1,0 +1,14 @@
+Weekly Sync - Project Falcon
+Date: 14 March 2025
+Attendees: Maya, Dev, Sam
+
+Summary: The team reviewed progress on the Falcon mobile app. Login screens are done. Payment screens are delayed.
+
+Decisions
+- Launch moves from 1 April to 15 April.
+- Payment work gets one extra developer.
+
+Action items
+- Dev: finish the payment screens by 28 March.
+- Maya: send the updated timeline to the client by 17 March.
+- Sam: fix the login crash bug by 20 March.

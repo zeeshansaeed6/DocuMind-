@@ -1230,3 +1230,138 @@ input {
     display: none;
   }
 }
+
+/* Sample documents (buttons in the empty state) */
+.empty-state {
+  max-width: 720px;
+  background: radial-gradient(60% 55% at 50% 0%, var(--primary-soft) 0%, transparent 100%);
+  border-radius: 20px;
+}
+
+.empty-state h2 {
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+
+button.use-case-card {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+button.use-case-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+button.use-case-card:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+button.use-case-card:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+button.use-case-card.is-own {
+  border-style: dashed;
+  background: transparent;
+}
+
+.use-case-cta {
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.use-case-cta::after {
+  content: '\2192';
+  margin-left: 6px;
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+button.use-case-card:hover:not(:disabled) .use-case-cta::after {
+  transform: translateX(3px);
+}
+
+/* Hover and press motion on controls */
+.quick-action-btn,
+.secondary-btn,
+.send-btn,
+.voice-controls button,
+.incognito-toggle {
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.quick-action-btn:hover:not(:disabled),
+.secondary-btn:hover:not(:disabled),
+.voice-controls button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.quick-action-btn:active:not(:disabled),
+.secondary-btn:active:not(:disabled),
+.send-btn:active:not(:disabled),
+.voice-controls button:active:not(:disabled),
+.incognito-toggle:active {
+  transform: scale(0.97);
+}
+
+.history-item {
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.history-item:hover {
+  transform: translateX(2px);
+}
+
+/* New messages settle in once */
+.message-row {
+  animation: message-in 0.22s ease-out both;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Live equalizer next to "Speaking..." */
+.voice-status::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 3px 40% no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 100% / 3px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 3px 60% no-repeat;
+  animation: equalizer 0.9s ease-in-out infinite alternate;
+}
+
+.voice-status.is-paused::before {
+  animation-play-state: paused;
+}
+
+@keyframes equalizer {
+  50% {
+    background-size: 3px 100%, 3px 40%, 3px 90%;
+  }
+  100% {
+    background-size: 3px 70%, 3px 90%, 3px 30%;
+  }
+}

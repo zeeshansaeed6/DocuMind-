@@ -1,0 +1,13 @@
+Aarav Mehta
+Backend Developer | aarav.mehta@example.com
+
+SKILLS
+Node.js, Express, MongoDB, REST API design, Docker, Git
+
+EXPERIENCE
+Software Engineer, BrightLeaf Systems (2022 - 2025)
+- Built a payments API handling 50,000 requests per day.
+- Reduced average response time from 800 ms to 250 ms using caching.
+
+PROJECTS
+TaskPilot: a team task tracker built with Node.js and React.

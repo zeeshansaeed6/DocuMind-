@@ -1,6 +1,7 @@
 // OWNER: Frontend UI. Chat window with quick actions, message bubbles, loading indicator, and auto-scroll.
 import { useEffect, useRef } from 'react';
 import MessageBubble from './MessageBubble.jsx';
+import SampleDocs from './SampleDocs.jsx';
 
 export const QUICK_ACTIONS = [
   { id: 'summarize', label: 'Summarize', prompt: 'Summarize this document clearly.' },
@@ -55,6 +56,8 @@ export default function ChatWindow({
   onQuickAction,
   onDismissError,
   onRequestUpload,
+  onUploadSample,
+  isUploading = false,
 }) {
   const bottomRef = useRef(null);
 
@@ -100,28 +103,11 @@ export default function ChatWindow({
       <div className="messages-scroll">
         {!activeDoc ? (
           <div className="empty-state">
-            <h2>Ask questions about any document</h2>
+            <h2>Ask anything about your document</h2>
             <p className="muted-text">
-              Upload a PDF or TXT file above, then ask by typing or speaking. Answers come only from your document and can be read aloud in English, Hindi, Telugu or Urdu.
+              Pick a sample below or upload your own PDF or TXT, then ask by typing or speaking. Answers come only from your document and can be read aloud in English, Hindi, Telugu or Urdu.
             </p>
-            <div className="use-case-grid">
-              <div className="use-case-card">
-                <strong>Study notes and textbooks</strong>
-                <span>Summaries, simple explanations, quizzes and flashcards.</span>
-              </div>
-              <div className="use-case-card">
-                <strong>Research papers and reports</strong>
-                <span>Key findings, methods, definitions and a quick overview.</span>
-              </div>
-              <div className="use-case-card">
-                <strong>Meeting notes and chats</strong>
-                <span>Decisions, owners, action items, deadlines and pending replies.</span>
-              </div>
-              <div className="use-case-card">
-                <strong>Resumes and job descriptions</strong>
-                <span>Likely interview questions and skills to prepare.</span>
-              </div>
-            </div>
+            <SampleDocs onPick={onUploadSample} onBrowse={onRequestUpload} disabled={isUploading} />
           </div>
         ) : messages.length === 0 ? (
           <div className="empty-state">
