@@ -6,6 +6,7 @@ import Header from './components/Header.jsx';
 import HistorySidebar from './components/HistorySidebar.jsx';
 import InputBar from './components/InputBar.jsx';
 import UploadPanel from './components/UploadPanel.jsx';
+import { getSpeechSynthesis } from './hooks/useSpeechSynthesis.js';
 import {
   createSession,
   deleteSessionById,
@@ -18,6 +19,11 @@ function makeMessageId() {
   return `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/** Interrupt any spoken answer (each answer's VoiceControls resets itself on the cancel event). */
+function stopSpeech() {
+  getSpeechSynthesis()?.cancel();
+}
+
 export default function App() {
   const [sessions, setSessions] = useState(() => loadHistory());
   const [activeSessionId, setActiveSessionId] = useState(null);
@@ -25,6 +31,8 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [incognito, setIncognito] = useState(false);
   const [language, setLanguage] = useState('en-IN');
+  // Only a freshly generated answer is read aloud automatically, never one loaded from history.
+  const [autoPlayMessageId, setAutoPlayMessageId] = useState(null);
 
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -98,6 +106,9 @@ export default function App() {
   const handleSendQuestion = async (questionText) => {
     if (!activeDoc?.docId || isAsking || docExpired) return;
 
+    stopSpeech();
+    setAutoPlayMessageId(null);
+
     const userMsg = {
       id: makeMessageId(),
       role: 'user',
@@ -127,6 +138,7 @@ export default function App() {
       };
       const withAssistant = [...withUser, assistantMsg];
       setMessages(withAssistant);
+      setAutoPlayMessageId(assistantMsg.id);
 
       if (!incognito) {
         persistMessages(activeDoc, withAssistant, currentSessionId);
@@ -142,6 +154,7 @@ export default function App() {
   };
 
   const resetWorkspace = () => {
+    setAutoPlayMessageId(null);
     setActiveDoc(null);
     setMessages([]);
     setActiveSessionId(null);
@@ -159,6 +172,7 @@ export default function App() {
 
   const handleSelectSession = (session) => {
     if (incognito) return;
+    setAutoPlayMessageId(null);
     setActiveSessionId(session.id);
     pendingSessionRef.current = session;
     setActiveDoc({
@@ -239,6 +253,7 @@ export default function App() {
             docExpired={docExpired}
             incognito={incognito}
             language={language}
+            autoPlayMessageId={autoPlayMessageId}
             onQuickAction={handleSendQuestion}
             onDismissError={() => setAskError('')}
             onRequestUpload={handleRequestUpload}
@@ -250,6 +265,7 @@ export default function App() {
             docExpired={docExpired}
             language={language}
             onSend={handleSendQuestion}
+            onInterrupt={stopSpeech}
           />
         </main>
       </div>
