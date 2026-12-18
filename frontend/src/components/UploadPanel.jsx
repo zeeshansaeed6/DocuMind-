@@ -1,5 +1,5 @@
 // OWNER: Frontend UI. File picker + drag-and-drop upload panel for PDF/TXT files.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatCharCount, validateUploadFile } from '../utils/fileValidation.js';
 
 export default function UploadPanel({
@@ -19,6 +19,7 @@ export default function UploadPanel({
 
   const displayError = localError || uploadError;
 
+  const processFileRef = useRef(() => {});
   const processFile = async (file) => {
     if (!file || isUploading) return;
     setLocalError('');
@@ -36,37 +37,51 @@ export default function UploadPanel({
     setPendingFileName('');
   };
 
+  processFileRef.current = processFile;
+
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (file) processFile(file);
   };
 
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!isUploading) setIsDragging(true);
-  };
-
-  const handleDragLeave = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-    if (isUploading) return;
-    const file = e.dataTransfer?.files?.[0];
-    if (file) processFile(file);
-  };
-
-  const openPicker = () => {
-    if (isUploading) return;
-    inputRef.current?.click();
-  };
+  // Drop a file anywhere on the page. The "+" button in the input bar opens the picker.
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
+    const onEnter = (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth += 1;
+      if (!isUploading) setIsDragging(true);
+    };
+    const onOver = (e) => {
+      if (hasFiles(e)) e.preventDefault();
+    };
+    const onLeave = (e) => {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setIsDragging(false);
+    };
+    const onDrop = (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setIsDragging(false);
+      const file = e.dataTransfer?.files?.[0];
+      if (file) processFileRef.current(file);
+    };
+    window.addEventListener('dragenter', onEnter);
+    window.addEventListener('dragover', onOver);
+    window.addEventListener('dragleave', onLeave);
+    window.addEventListener('drop', onDrop);
+    return () => {
+      window.removeEventListener('dragenter', onEnter);
+      window.removeEventListener('dragover', onOver);
+      window.removeEventListener('dragleave', onLeave);
+      window.removeEventListener('drop', onDrop);
+    };
+  }, [isUploading]);
 
   return (
     <section className="upload-panel" aria-label="Document upload">
@@ -80,6 +95,13 @@ export default function UploadPanel({
         disabled={isUploading}
       />
 
+      {isDragging && (
+        <div className="drop-overlay" role="status">
+          <strong>Drop your PDF or TXT file</strong>
+          <span>Max 10 MB</span>
+        </div>
+      )}
+
       {isUploading ? (
         <div className="upload-loading" role="status" aria-live="polite">
           <span className="spinner" aria-hidden="true" />
@@ -89,12 +111,7 @@ export default function UploadPanel({
           </div>
         </div>
       ) : activeDoc ? (
-        <div
-          className={`active-doc-card ${isDragging ? 'is-dragging' : ''}`}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-        >
+        <div className="active-doc-card">
           <div className="active-doc-main">
             <div className="active-doc-info">
               <span className="doc-badge" aria-hidden="true">DOC</span>
@@ -110,16 +127,14 @@ export default function UploadPanel({
                 </div>
                 <p className="muted-text">
                   {activeDoc.charCount ? `${formatCharCount(activeDoc.charCount)} extracted` : 'Document loaded'}
-                  {' · '}Drop a new file to replace
                 </p>
               </div>
             </div>
-
             <div className="active-doc-actions">
               {activeDoc.preview && (
                 <button
                   type="button"
-                  className="secondary-btn"
+                  className="secondary-btn small-btn"
                   onClick={() => setShowPreview((prev) => !prev)}
                   aria-expanded={showPreview}
                 >
@@ -128,51 +143,18 @@ export default function UploadPanel({
               )}
               <button
                 type="button"
-                className="secondary-btn"
-                onClick={openPicker}
+                className="secondary-btn small-btn"
+                onClick={() => inputRef.current?.click()}
               >
-                Replace document
+                Replace
               </button>
             </div>
           </div>
-
           {showPreview && activeDoc.preview && (
             <pre className="doc-preview">{activeDoc.preview}</pre>
           )}
         </div>
-      ) : (
-        <div
-          className={`dropzone ${isDragging ? 'is-dragging' : ''}`}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          onClick={openPicker}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              openPicker();
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label="Upload PDF or TXT document by clicking or dragging and dropping"
-        >
-          <div className="dropzone-content">
-            <span className="dropzone-icon" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 16V4m0 0l-4 4m4-4l4 4" />
-                <path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" />
-              </svg>
-            </span>
-            <div>
-              <strong>Drag &amp; drop your PDF or TXT file here</strong>
-              <p className="muted-text">
-                or <span className="link-text">browse from your device</span> · Max 10 MB
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      ) : null}
 
       {displayError && (
         <div className="alert-banner is-error" role="alert">

@@ -29,4 +29,4 @@ Pills for quick actions and voice controls, 8px radius for secondary buttons, 12
 Visual layer only. Behavior, API, hooks, backend and deploy config are untouched; class names and ARIA hooks are unchanged.
 
 ## Theme and structure
-Theme: System / Light / Dark switch in the header, stored in localStorage (`documind_theme`) and applied as `data-theme` on `<html>`; System follows the OS. Structure: history sidebar | document rail (upload, document card, quick actions) | conversation (answers, input). Under 1100px the rail stacks above the conversation; under 900px history becomes a drawer.
+Theme: System / Light / Dark switch in the header, stored in localStorage (`documind_theme`) and applied as `data-theme` on `<html>`; System follows the OS. Structure (Claude-style): header with a history toggle; one centred conversation column; the composer holds the attached-document chip, the input with a "+" attach button, and quick actions (or sample documents on the home screen). History collapses to nothing on wide screens (remembered in `documind_sidebar`) and is a drawer under 900px. Files can also be dropped anywhere on the page.

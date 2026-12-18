@@ -11,6 +11,8 @@ export default function InputBar({
   language = 'en-IN',
   onSend,
   onInterrupt,
+  onAttach,
+  isUploading = false,
 }) {
   const [question, setQuestion] = useState('');
   const textareaRef = useRef(null);
@@ -66,6 +68,16 @@ export default function InputBar({
       }}
     >
       <div className="input-row">
+        <button
+          type="button"
+          className="attach-btn"
+          onClick={onAttach}
+          disabled={isUploading || isAsking}
+          aria-label="Attach a PDF or TXT file"
+          title="Attach a PDF or TXT file (max 10 MB)"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
         <textarea
           ref={textareaRef}
           rows={1}

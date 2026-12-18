@@ -7,6 +7,7 @@ import Header from './components/Header.jsx';
 import HistorySidebar from './components/HistorySidebar.jsx';
 import InputBar from './components/InputBar.jsx';
 import QuickActions from './components/QuickActions.jsx';
+import SampleDocs from './components/SampleDocs.jsx';
 import UploadPanel from './components/UploadPanel.jsx';
 import { applyTheme, loadTheme } from './utils/theme.js';
 import { getSpeechSynthesis } from './hooks/useSpeechSynthesis.js';
@@ -37,8 +38,32 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [incognito, setIncognito] = useState(false);
   const [language, setLanguage] = useState('en-IN');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('documind_sidebar') === 'collapsed';
+    } catch {
+      return false;
+    }
+  });
   const [theme, setTheme] = useState(() => loadTheme());
   useEffect(() => applyTheme(theme), [theme]);
+
+  // One button: a drawer on small screens, collapse/expand on wide ones (remembered per browser).
+  const toggleHistory = () => {
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      setSidebarOpen((prev) => !prev);
+      return;
+    }
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('documind_sidebar', next ? 'collapsed' : 'open');
+      } catch {
+        /* storage blocked: still collapses for this visit */
+      }
+      return next;
+    });
+  };
   // Only a freshly generated answer is read aloud automatically, never one loaded from history.
   const [autoPlayMessageId, setAutoPlayMessageId] = useState(null);
 
@@ -248,7 +273,8 @@ export default function App() {
         activeDoc={activeDoc}
         incognito={incognito}
         onToggleIncognito={handleToggleIncognito}
-        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+        onToggleSidebar={toggleHistory}
+        sidebarExpanded={sidebarOpen || !sidebarCollapsed}
         historyCount={sessions.length}
         language={language}
         onLanguageChange={setLanguage}
@@ -262,6 +288,7 @@ export default function App() {
           activeSessionId={activeSessionId}
           incognito={incognito}
           isOpen={sidebarOpen}
+          collapsed={sidebarCollapsed}
           onClose={() => setSidebarOpen(false)}
           onSelectSession={handleSelectSession}
           onDeleteSession={handleDeleteSession}
@@ -269,25 +296,7 @@ export default function App() {
         />
 
         <main className="workspace">
-          <aside className="doc-rail" aria-label="Document">
-            <UploadPanel
-              activeDoc={activeDoc}
-              isUploading={isUploading}
-              uploadError={uploadError}
-              onUpload={handleUpload}
-              onClearError={() => setUploadError('')}
-              fileInputRef={fileInputRef}
-            />
-            {activeDoc && (
-              <QuickActions
-                isAsking={isAsking}
-                docExpired={docExpired}
-                onQuickAction={handleSendQuestion}
-              />
-            )}
-          </aside>
-
-          <div className="conversation">
+          <div className={`conversation ${activeDoc && messages.length > 0 ? 'has-chat' : 'is-home'}`}>
             <ChatWindow
               activeDoc={activeDoc}
               messages={messages}
@@ -303,14 +312,37 @@ export default function App() {
               isUploading={isUploading}
             />
 
-            <InputBar
-              hasDocument={Boolean(activeDoc?.docId)}
-              isAsking={isAsking}
-              docExpired={docExpired}
-              language={language}
-              onSend={handleSendQuestion}
-              onInterrupt={stopSpeech}
-            />
+            <div className="composer">
+              <UploadPanel
+                activeDoc={activeDoc}
+                isUploading={isUploading}
+                uploadError={uploadError}
+                onUpload={handleUpload}
+                onClearError={() => setUploadError('')}
+                fileInputRef={fileInputRef}
+              />
+
+              <InputBar
+                hasDocument={Boolean(activeDoc?.docId)}
+                isAsking={isAsking}
+                docExpired={docExpired}
+                language={language}
+                onSend={handleSendQuestion}
+                onInterrupt={stopSpeech}
+                onAttach={handleRequestUpload}
+                isUploading={isUploading}
+              />
+
+              {activeDoc ? (
+                <QuickActions
+                  isAsking={isAsking}
+                  docExpired={docExpired}
+                  onQuickAction={handleSendQuestion}
+                />
+              ) : (
+                <SampleDocs onPick={handleUpload} onBrowse={handleRequestUpload} disabled={isUploading} />
+              )}
+            </div>
           </div>
         </main>
       </div>

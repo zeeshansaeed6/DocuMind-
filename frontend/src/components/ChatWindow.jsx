@@ -1,7 +1,6 @@
 // OWNER: Frontend UI. Chat window with quick actions, message bubbles, loading indicator, and auto-scroll.
 import { useEffect, useRef } from 'react';
 import MessageBubble from './MessageBubble.jsx';
-import SampleDocs from './SampleDocs.jsx';
 
 export { QUICK_ACTIONS } from './QuickActions.jsx';
 
@@ -54,9 +53,8 @@ export default function ChatWindow({
             </div>
             <h2>Ask anything about <span className="grad">your document</span></h2>
             <p className="muted-text">
-              Pick a sample below or upload your own PDF or TXT, then ask by typing or speaking. Answers come only from your document and can be read aloud in English, Hindi, Telugu or Urdu.
+              Attach a PDF or TXT with the + button or pick a sample below, then ask by typing or speaking. Answers come only from your document and can be read aloud in English, Hindi, Telugu or Urdu.
             </p>
-            <SampleDocs onPick={onUploadSample} onBrowse={onRequestUpload} disabled={isUploading} />
           </div>
         ) : messages.length === 0 ? (
           <div className="empty-state">
