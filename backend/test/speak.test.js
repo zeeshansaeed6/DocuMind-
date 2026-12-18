@@ -4,7 +4,8 @@ const request = require('supertest');
 const { app } = require('../app');
 
 const audio = Buffer.from([0x49, 0x44, 0x33, 1, 2, 3]);
-const upstream = (status, body = audio) => async () => ({ ok: status < 400, status, arrayBuffer: async () => body });
+const upstream = (status, body = audio, text = '') => async () => ({ ok: status < 400, status, arrayBuffer: async () => body, text: async () => text });
+const { resetQuotaCooldown } = require('../services/tts');
 const post = (body) => request(app).post('/speak').send(body);
 
 beforeEach(() => {
@@ -15,6 +16,7 @@ beforeEach(() => {
 afterEach(() => {
   mock.restoreAll();
   delete process.env.ELEVENLABS_API_KEY;
+  resetQuotaCooldown();
 });
 
 test('returns mp3 audio and sends the key only in the header to ElevenLabs', async () => {
@@ -54,5 +56,22 @@ test('upstream failures become safe errors that do not leak the key', async () =
   mock.restoreAll();
   mock.method(console, 'error', () => {});
   mock.method(globalThis, 'fetch', upstream(429));
-  assert.strictEqual((await post({ text: 'Hi' })).status, 503);
+  const busy = await post({ text: 'Hi' });
+  assert.strictEqual(busy.status, 503);
+  assert.match(busy.body.error, /busy/);
+});
+
+test('when credits run out it answers 503 and stops calling ElevenLabs for a while', async () => {
+  const f = mock.method(globalThis, 'fetch', upstream(401, audio, '{"detail":{"status":"quota_exceeded"}}'));
+  const first = await post({ text: 'Hi' });
+  assert.strictEqual(first.status, 503);
+  assert.match(first.body.error, /quota/i);
+  const second = await post({ text: 'Hi again' });
+  assert.strictEqual(second.status, 503);
+  assert.strictEqual(f.mock.callCount(), 1); // the second request never reached ElevenLabs
+  resetQuotaCooldown();
+  mock.restoreAll();
+  mock.method(console, 'error', () => {});
+  mock.method(globalThis, 'fetch', upstream(200));
+  assert.strictEqual((await post({ text: 'Hi' })).status, 200); // recovers after the cooldown is cleared
 });

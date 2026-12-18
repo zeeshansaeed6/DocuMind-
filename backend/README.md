@@ -87,7 +87,7 @@ Saved chats per browser. Every call needs an `X-Client-Id` header (a random UUID
 `POST /upload` also accepts an optional form field `incognito=true`: the document then stays in memory only and is never written to MongoDB.
 
 ### POST /speak (optional)
-`{ "text": "..." }` (max 2500 characters) returns `audio/mpeg` read aloud by ElevenLabs. Returns 503 "Voice service is not configured" without a key, and the frontend then falls back to the browser voice. 15 requests per minute per IP because ElevenLabs bills per character. The key never reaches the browser.
+`{ "text": "..." }` (max 2500 characters) returns `audio/mpeg` read aloud by ElevenLabs. Returns 503 "Voice service is not configured" without a key, and the frontend then falls back to the browser voice. 15 requests per minute per IP because ElevenLabs bills per character. When ElevenLabs reports the credits are used up (quota_exceeded or 402), the backend answers 503 "Voice quota reached" and stops calling ElevenLabs for 10 minutes; the frontend then uses the browser voice straight away and shows a short notice, and tries ElevenLabs again after 10 minutes. The key never reaches the browser.
 
 ### GET /health
 `{ "status": "ok" }`

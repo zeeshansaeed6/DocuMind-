@@ -4,9 +4,15 @@ import { fetchSpeech } from '../api/client.js';
 
 let audio = null;
 let settle = null; // resolves the pending playSpeech promise with 'cancelled' when something stops the audio
-let disabled = false; // the server said voice is not configured: stop asking for this session
+// When the server says voice is not configured, or the ElevenLabs credits are used up, stop asking and use the
+// browser voice straight away. A used-up quota is retried after 10 minutes in case it was topped up.
+const QUOTA_RETRY_MS = 10 * 60 * 1000;
+let disabledUntil = 0;
+let notice = null;
 
-export const serverSpeechDisabled = () => disabled;
+export const serverSpeechDisabled = () => Date.now() < disabledUntil;
+/** A short user-facing note while the natural voice is off because of the quota, else null. */
+export const serverSpeechNotice = () => (serverSpeechDisabled() ? notice : null);
 export const isServerAudioActive = () => audio !== null;
 export const pauseServerAudio = () => audio?.pause();
 export const resumeServerAudio = () => audio?.play().catch(() => {});
@@ -30,7 +36,13 @@ export async function playServerSpeech(text, isCurrent) {
   try {
     blob = await fetchSpeech(text);
   } catch (err) {
-    if (err?.status === 503 && /not configured/i.test(err.message || '')) disabled = true;
+    if (err?.status === 503 && /not configured/i.test(err.message || '')) {
+      disabledUntil = Infinity;
+      notice = null;
+    } else if (err?.status === 503 && /quota/i.test(err.message || '')) {
+      disabledUntil = Date.now() + QUOTA_RETRY_MS;
+      notice = 'Natural voice limit reached, using the default voice.';
+    }
     return 'failed';
   }
   if (!isCurrent()) return 'cancelled';
