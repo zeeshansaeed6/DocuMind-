@@ -1,4 +1,4 @@
-// OWNER: Voice. Wraps window.speechSynthesis (speak, pause, resume, repeat, stop, language).
+// OWNER: Voice. Read-aloud playback (speak, pause, resume, repeat, stop). Natural speech comes only from the backend (ElevenLabs).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { subscribeVoices } from '../utils/voiceSupport.js';
 import {
@@ -6,8 +6,7 @@ import {
   pauseServerAudio,
   playServerSpeech,
   resumeServerAudio,
-  serverSpeechDisabled,
-  serverSpeechNotice,
+  serverSpeechError,
   stopServerAudio,
 } from '../utils/serverAudio.js';
 
@@ -140,7 +139,7 @@ export function getVoiceFallbackMessage(voices, lang = 'en-IN') {
 
 /** React hook for text-to-speech playback with pause, resume, repeat, stop, and interrupt. */
 export default function useSpeechSynthesis({ lang = 'en-IN', enabled = true } = {}) {
-  const supported = getSpeechSynthesis() !== null;
+  const supported = typeof Audio !== 'undefined';
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
   const [voices, setVoices] = useState([]);
@@ -175,8 +174,7 @@ export default function useSpeechSynthesis({ lang = 'en-IN', enabled = true } = 
 
   const speak = useCallback(
     (rawText, overrideLang) => {
-      const synth = getSpeechSynthesis();
-      if (!synth) {
+      if (!supported) {
         setError(UNSUPPORTED_MESSAGE);
         return false;
       }
@@ -185,103 +183,35 @@ export default function useSpeechSynthesis({ lang = 'en-IN', enabled = true } = 
       const plain = stripMarkdown(rawText);
       if (!plain) return false;
 
-      const chunks = chunkText(plain);
-      if (chunks.length === 0) return false;
-
       sessionIdRef.current += 1;
       const activeSession = sessionIdRef.current;
-
-      try {
-        synth.cancel();
-      } catch {
-        // Ignore cancel errors before starting fresh utterance.
-      }
-
       lastSpokenRef.current = { text: rawText, lang: targetLang };
       setHasSpoken(true);
       setError(null);
+      setWarning(null);
       setSpeaking(true);
       setPaused(false);
 
-      const startBrowserVoice = () => {
-      const availableVoices = voicesRef.current.length > 0
-        ? voicesRef.current
-        : (synth.getVoices ? synth.getVoices() : []);
-      const voice = selectVoice(availableVoices, targetLang);
-      setWarning(getVoiceFallbackMessage(availableVoices, targetLang));
-
-      const speakChunk = (index) => {
+      playServerSpeech(clipForServer(plain), () => sessionIdRef.current === activeSession).then((result) => {
         if (sessionIdRef.current !== activeSession) return;
-        if (index >= chunks.length) {
-          setSpeaking(false);
-          setPaused(false);
-          return;
-        }
-
-        const utterance = new window.SpeechSynthesisUtterance(chunks[index]);
-        utterance.lang = targetLang;
-        if (voice) utterance.voice = voice;
-
-        utterance.onend = () => {
-          if (sessionIdRef.current !== activeSession) return;
-          speakChunk(index + 1);
-        };
-
-        utterance.onerror = (event) => {
-          if (sessionIdRef.current !== activeSession) return;
-          if (event?.error !== 'canceled' && event?.error !== 'interrupted') {
-            setError('Could not play audio for this answer.');
-          }
-          setSpeaking(false);
-          setPaused(false);
-        };
-
-        synth.speak(utterance);
-      };
-
-      speakChunk(0);
-      };
-
-      // Natural voice first (backend / ElevenLabs); the browser voice is the fallback when it is off, blocked or fails.
-      if (!serverSpeechDisabled()) {
-        setWarning(null);
-        playServerSpeech(clipForServer(plain), () => sessionIdRef.current === activeSession).then((result) => {
-          if (sessionIdRef.current !== activeSession) return;
-          if (result === 'failed') {
-            startBrowserVoice();
-            const notice = serverSpeechNotice();
-            if (notice) setWarning(notice);
-          }
-          else {
-            setSpeaking(false); // ended, or stopped by another answer or the interrupt button
-            setPaused(false);
-          }
-        });
-        return true;
-      }
-      startBrowserVoice();
-      const notice = serverSpeechNotice();
-      if (notice) setWarning(notice);
+        if (result === 'failed') setError(serverSpeechError() || 'Could not play audio for this answer.');
+        setSpeaking(false); // ended, failed, or stopped by another answer or the interrupt button
+        setPaused(false);
+      });
       return true;
     },
-    [lang]
+    [lang, supported]
   );
 
   const pause = useCallback(() => {
-    const synth = getSpeechSynthesis();
-    if (!speaking || paused) return;
-    if (isServerAudioActive()) pauseServerAudio();
-    else if (synth) synth.pause();
-    else return;
+    if (!speaking || paused || !isServerAudioActive()) return;
+    pauseServerAudio();
     setPaused(true);
   }, [paused, speaking]);
 
   const resume = useCallback(() => {
-    const synth = getSpeechSynthesis();
-    if (!paused) return;
-    if (isServerAudioActive()) resumeServerAudio();
-    else if (synth) synth.resume();
-    else return;
+    if (!paused || !isServerAudioActive()) return;
+    resumeServerAudio();
     setPaused(false);
   }, [paused]);
 
