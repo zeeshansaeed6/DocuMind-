@@ -28,6 +28,12 @@ export const QUICK_ACTIONS = [
     label: 'Interview questions',
     prompt: 'Generate likely interview questions based on this document.',
   },
+  {
+    id: 'insights',
+    label: 'Full insights',
+    prompt: 'Show the full document insights.',
+    insights: true, // uses POST /insights instead of /ask
+  },
 ];
 
 export default function ChatWindow({
@@ -75,7 +81,7 @@ export default function ChatWindow({
                 type="button"
                 className="quick-action-btn"
                 disabled={isAsking || docExpired}
-                onClick={() => onQuickAction(action.prompt)}
+                onClick={() => onQuickAction(action.prompt, { insights: Boolean(action.insights) })}
               >
                 {action.label}
               </button>
