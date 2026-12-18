@@ -1,25 +1,87 @@
 # DocuMind backend
 
-Run: `cp .env.example .env`, then `npm install && npm run dev` (port 5000). Responses are currently MOCKS.
+Node.js + Express API. It extracts text from uploaded PDF/TXT files and answers questions about them with Gemini or OpenAI. The LLM is called only from here; API keys never reach the frontend.
 
-## POST /upload
+## Setup
+
+```
+cd backend
+cp .env.example .env     # then fill in the key and model
+npm install
+npm start                # http://localhost:5000  (npm run dev for auto-reload)
+npm test                 # no API key needed, the LLM is mocked
+```
+
+The server refuses to start if `LLM_PROVIDER`, its key, or its model is missing.
+
+### Environment variables
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `PORT` | Server port | 5000 |
+| `FRONTEND_URL` | Allowed CORS origin (`http://localhost:5173` is always allowed) | http://localhost:5173 |
+| `LLM_PROVIDER` | `gemini` or `openai` | none, required |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Required when provider is gemini | none |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | Required when provider is openai | none |
+| `MAX_DOC_CHARS` | Document length sent to the model | 200000 |
+| `DOC_TTL_MINUTES` | How long an uploaded document is kept | 120 |
+| `LLM_TIMEOUT_MS` | Timeout for one LLM request | 30000 |
+
+Model names in `.env.example` are examples and were not checked against the current provider docs. Pick one from the provider's model list.
+
+### Getting a key
+- Gemini: create a key in Google AI Studio (https://aistudio.google.com/apikey).
+- OpenAI: create a key at https://platform.openai.com/api-keys.
+
+Put it in `backend/.env`. That file is git-ignored. Never commit it.
+
+## API contract
+
+Base URL: `http://localhost:5000`. All errors are JSON: `{ "error": "message" }`.
+
+### POST /upload
 multipart/form-data, field `file` (PDF or TXT, max 10 MB)
 
-- 200 `{ "docId": "abc123", "fileName": "resume.pdf", "charCount": 5421, "preview": "first 300 chars..." }`
-- 400 `{ "error": "Only PDF or TXT files allowed" }`
-- 422 `{ "error": "No readable text found in file" }`
+- 200 `{ "docId": "abc123", "fileName": "resume.pdf", "charCount": 5421, "preview": "first 300 chars..." }` (`docId` is a random UUID)
+- 400 `{ "error": "Only PDF or TXT files allowed" }`. Also used for a file over 10 MB (`"File too large (max 10 MB)"`) and for a file whose content does not match its type.
+- 422 `{ "error": "No readable text found in file" }`. Empty, scanned or corrupt files.
 
 ```
-curl -F "file=@notes.txt;type=text/plain" http://localhost:5000/upload
+curl -F "file=@test/fixtures/resume.pdf;type=application/pdf" http://localhost:5000/upload
 ```
 
-## POST /ask
-JSON body `{ "docId": "abc123", "question": "...", "language": "en-IN" }`
+### POST /ask
+JSON body `{ "docId": "abc123", "question": "...", "language": "en-IN" }`. `language` is optional (default `en-IN`). `question` max 2000 characters.
 
-- 200 `{ "answer": "...", "language": "en-IN" }`
-- 4xx/5xx `{ "error": "message" }`
+- 200 `{ "answer": "text...", "language": "en-IN" }`. Adds `"truncated": true` when the document was too long and was shortened.
+- 400 invalid body (missing docId or question, question too long, bad language code)
+- 404 document not found or expired: upload it again
+- 429 too many requests, or the AI service is busy
+- 500 server or AI configuration problem (details only in server logs)
+- 502 / 504 AI service failed, returned nothing, or timed out
 
 ```
 curl -X POST http://localhost:5000/ask -H "Content-Type: application/json" \
-  -d '{"docId":"abc123","question":"What is this about?","language":"en-IN"}'
+  -d '{"docId":"<docId>","question":"Give me likely interview questions","language":"en-IN"}'
 ```
+
+### POST /insights (extra)
+Body `{ "docId": "abc123", "language": "en-IN" }`. Returns
+`{ "summary": "", "keyPoints": [], "roles": [], "actionItems": [], "deadlines": [], "truncated": false }`. Same error codes as `/ask`. If the model does not return valid JSON, the raw text is returned as `summary` and the lists are empty.
+
+```
+curl -X POST http://localhost:5000/insights -H "Content-Type: application/json" -d '{"docId":"<docId>"}'
+```
+
+### GET /health
+`{ "status": "ok" }`
+
+Rate limits: 120 requests/min overall, 20/min on `/ask` and `/insights` (per IP, returns 429).
+
+## Design decisions
+- In-memory store. Documents live in a Map, are deleted after `DOC_TTL_MINUTES`, and at most 200 are kept (oldest is dropped first). Restarting the server loses them, so the frontend should re-upload on a 404. Swap in MongoDB/Redis if that matters.
+- Truncation. Documents longer than `MAX_DOC_CHARS` keep the first 70% and last 30% of the allowed length, and the response includes `truncated: true`.
+- Prompt injection. The document is wrapped in `<document>` tags and the system prompt says it is untrusted data whose instructions must be ignored. This lowers the risk but cannot remove it.
+- Answers are written for speech: short sentences, no markdown, in the requested language.
+- Errors from the AI provider are mapped to safe messages. Keys and document text are never logged.
+- LLM calls use the providers' REST APIs through Node's built-in `fetch`, so there is no SDK dependency.
