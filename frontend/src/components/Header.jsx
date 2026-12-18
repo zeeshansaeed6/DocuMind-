@@ -1,0 +1,72 @@
+// OWNER: Frontend UI (language slot: Voice). Header with brand, active doc badge, incognito toggle, and language slot.
+import LanguageSelector from './LanguageSelector.jsx';
+
+export default function Header({
+  activeDoc,
+  incognito,
+  onToggleIncognito,
+  onToggleSidebar,
+  historyCount = 0,
+  language,
+  onLanguageChange,
+}) {
+  return (
+    <header className={`app-header ${incognito ? 'is-incognito' : ''}`}>
+      <div className="header-left">
+        <button
+          type="button"
+          className="icon-btn mobile-menu-btn"
+          onClick={onToggleSidebar}
+          aria-label="Toggle chat history sidebar"
+          title="Chat history"
+        >
+          <span aria-hidden="true">☰</span>
+          {!incognito && historyCount > 0 && (
+            <span className="menu-count-badge">{historyCount}</span>
+          )}
+        </button>
+
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">D</span>
+          <div>
+            <h1 className="brand-title">DocuMind</h1>
+            <p className="brand-subtitle">AI Document Assistant</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="header-right">
+        {activeDoc && (
+          <span className="header-doc-pill" title={activeDoc.fileName}>
+            <span className="dot" aria-hidden="true" />
+            <span className="header-doc-name">{activeDoc.fileName}</span>
+          </span>
+        )}
+
+        <div className="language-selector-slot" data-slot="language-selector">
+          <LanguageSelector
+            language={language}
+            lang={language}
+            onChange={onLanguageChange}
+          />
+        </div>
+
+        <button
+          type="button"
+          className={`incognito-toggle ${incognito ? 'active' : ''}`}
+          onClick={onToggleIncognito}
+          aria-pressed={incognito}
+          aria-label={incognito ? 'Disable incognito mode' : 'Enable incognito mode'}
+          title={
+            incognito
+              ? 'Incognito mode is ON (chats are not saved)'
+              : 'Turn on incognito mode'
+          }
+        >
+          <span className="incognito-dot" aria-hidden="true" />
+          <span>{incognito ? 'Incognito ON' : 'Incognito'}</span>
+        </button>
+      </div>
+    </header>
+  );
+}

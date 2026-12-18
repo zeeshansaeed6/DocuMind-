@@ -1,4 +1,119 @@
-// OWNER: Frontend UI. TODO: render one user/assistant message.
-export default function MessageBubble() {
-  return <div>MessageBubble (stub)</div>;
+// OWNER: Frontend UI (voice controls slot: Voice). Renders one user or assistant message bubble.
+import { Fragment } from 'react';
+import { parseAnswerBlocks, splitInlineBold } from '../utils/formatAnswer.js';
+import VoiceControls from './VoiceControls.jsx';
+
+function FormattedText({ text }) {
+  const parts = splitInlineBold(text);
+  return parts.map((part, idx) =>
+    part.bold ? <strong key={idx}>{part.text}</strong> : <Fragment key={idx}>{part.text}</Fragment>
+  );
+}
+
+function AssistantContent({ text }) {
+  const blocks = parseAnswerBlocks(text);
+  if (blocks.length === 0) {
+    return <p className="bubble-paragraph">{text}</p>;
+  }
+
+  return (
+    <div className="assistant-formatted">
+      {blocks.map((block, index) => {
+        if (block.type === 'ul') {
+          return (
+            <ul key={index} className="bubble-list">
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx}>
+                  <FormattedText text={item} />
+                </li>
+              ))}
+            </ul>
+          );
+        }
+
+        if (block.type === 'ol') {
+          return (
+            <ol key={index} className="bubble-list">
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx}>
+                  <FormattedText text={item} />
+                </li>
+              ))}
+            </ol>
+          );
+        }
+
+        return (
+          <p key={index} className="bubble-paragraph">
+            {block.lines.map((line, lineIdx) => (
+              <Fragment key={lineIdx}>
+                {lineIdx > 0 && <br />}
+                <FormattedText text={line} />
+              </Fragment>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+function formatMessageTime(iso) {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
+
+export default function MessageBubble({ message, language, isLatestAssistant = false }) {
+  const isUser = message.role === 'user';
+
+  return (
+    <article
+      className={`message-row ${isUser ? 'is-user' : 'is-assistant'}`}
+      aria-label={isUser ? 'Your question' : 'Assistant answer'}
+    >
+      <div className={`message-bubble ${isUser ? 'is-user' : 'is-assistant'}`}>
+        <div className="message-header">
+          <span className="message-role">{isUser ? 'You' : 'DocuMind'}</span>
+          <div className="message-meta">
+            {message.truncated && (
+              <span
+                className="truncated-badge"
+                title="Document exceeded the prompt length limit and was truncated."
+              >
+                Truncated doc
+              </span>
+            )}
+            {message.timestamp && (
+              <span className="message-time">{formatMessageTime(message.timestamp)}</span>
+            )}
+          </div>
+        </div>
+
+        <div className="message-body">
+          {isUser ? (
+            <p className="user-text">{message.text}</p>
+          ) : (
+            <AssistantContent text={message.text} />
+          )}
+        </div>
+
+        {!isUser && (
+          <div
+            className="voice-controls-slot"
+            data-slot="voice-controls"
+            data-latest-answer={isLatestAssistant ? 'true' : 'false'}
+          >
+            <VoiceControls
+              text={message.text}
+              language={message.language || language}
+              lang={message.language || language}
+              isLatest={isLatestAssistant}
+            />
+          </div>
+        )}
+      </div>
+    </article>
+  );
 }
