@@ -1556,3 +1556,84 @@ body {
 }
 .send-btn:disabled .ico-spin { border-color: var(--primary-border); border-top-color: var(--primary); }
 .send-btn:disabled .send-ico.is-busy ~ * { color: var(--text-muted); }
+
+/* ===== Impeccable polish: craft-floor pass over the v2 look ===== */
+:root {
+  --placeholder: #5b6f72;
+  --ink-soft: #3c5457;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --placeholder: #9fb4b7; --ink-soft: #c3d4d6; }
+}
+
+/* Emphasis by weight and colour, not gradient text */
+.brand-title { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--primary); }
+.grad { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--primary); }
+.empty-state h2 { text-wrap: balance; }
+.empty-state p { text-wrap: pretty; }
+
+/* No decorative blur on content surfaces; the header keeps its one functional blur because content scrolls under it */
+.chat-window, .history-sidebar, .upload-panel, .input-row { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.chat-window { background: var(--surface); box-shadow: 0 1px 2px rgba(15, 42, 40, 0.05), 0 12px 32px -20px rgba(15, 42, 40, 0.25); }
+.history-sidebar { background: var(--surface); }
+.upload-panel { background: var(--surface); }
+.input-row { background: var(--surface); box-shadow: 0 1px 2px rgba(15, 42, 40, 0.05), 0 10px 28px -18px rgba(15, 42, 40, 0.35); }
+
+/* Full border and tint instead of a bar down one side */
+.history-item.is-active { box-shadow: none; border-color: var(--primary-border); background: var(--primary-soft); }
+.message-bubble.is-assistant { border: 1px solid var(--border); border-left: 1px solid var(--border); border-radius: 4px 18px 18px 18px; }
+.message-bubble.is-assistant .message-role { color: var(--primary); }
+
+/* The user's bubble is used every turn: solid and quiet, no glow */
+.message-bubble.is-user { background: var(--primary); box-shadow: none; }
+@media (prefers-color-scheme: dark) { .message-bubble.is-user { color: var(--on-primary); } .message-bubble.is-user .message-role, .message-bubble.is-user .message-time { color: inherit; opacity: 0.8; } }
+
+/* Reading measure */
+.assistant-formatted, .bubble-paragraph { max-width: 68ch; }
+.bubble-paragraph { line-height: 1.6; text-wrap: pretty; }
+.bubble-paragraph + .bubble-paragraph { margin-top: 12px; }
+
+/* Quiz: question stays up, answer sits behind a reveal */
+.qa-answer { margin: 6px 0 2px; }
+.qa-answer summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--primary-border); border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 0.86rem; font-weight: 600; cursor: pointer; list-style: none; transition: background 0.15s ease; }
+.qa-answer summary::-webkit-details-marker { display: none; }
+.qa-answer summary::before { content: ''; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.18s var(--ease-out); }
+.qa-answer[open] summary::before { transform: rotate(45deg); }
+.qa-answer summary:hover { background: var(--surface-subtle); }
+.qa-answer[open] summary { margin-bottom: 6px; }
+.qa-answer[open] { color: var(--text); font-weight: 600; }
+.qa-answer summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Welcome: sample documents are a list, not a wall of cards */
+.use-case-grid { display: flex; flex-direction: column; gap: 0; max-width: 520px; margin: 22px auto 0; text-align: left; border-top: 1px solid var(--divider); }
+.use-case-card { border: 0; border-bottom: 1px solid var(--divider); border-radius: 0; background: transparent; padding: 12px 8px; box-shadow: none; }
+.use-case-card:hover:not(:disabled) { transform: none; box-shadow: none; background: var(--surface-subtle); }
+.use-case-card.is-own { border-style: solid; background: transparent; }
+.use-case-card .use-case-cta::after { content: ''; }
+.use-case-card:hover:not(:disabled) .use-case-cta { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Input: legible placeholder */
+.question-textarea::placeholder { color: var(--placeholder); opacity: 1; }
+
+/* Browser surfaces carry the palette */
+::selection { background: var(--primary); color: var(--on-primary); }
+textarea, input { caret-color: var(--primary); }
+html { accent-color: var(--primary); }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+a { text-underline-offset: 3px; }
+
+/* Phones: the document card and playback row take less room */
+@media (max-width: 640px) {
+  .upload-panel { padding: 10px 12px; }
+  .upload-panel .secondary-btn, .upload-panel button { min-height: 36px; padding: 0 12px; font-size: 0.85rem; }
+  .voice-controls button, .voice-controls .secondary-btn { min-height: 36px; padding: 0 12px; }
+  .assistant-formatted, .bubble-paragraph { max-width: none; }
+  .use-case-grid { margin-top: 14px; }
+}
+
+/* Sample rows: two lines plus a chevron, so all four fit above the fold */
+.use-case-card { grid-template-columns: 44px 1fr 16px; padding: 9px 8px; }
+.use-case-card .uc-icon { grid-row: 1 / span 2; }
+.use-case-card .use-case-cta { display: none; }
+.use-case-card::after { content: ''; grid-row: 1 / span 2; grid-column: 3; width: 7px; height: 7px; border-right: 2px solid var(--text-muted); border-top: 2px solid var(--text-muted); transform: rotate(45deg); transition: transform 0.18s var(--ease-out), border-color 0.18s ease; }
+.use-case-card:hover:not(:disabled)::after { transform: translateX(3px) rotate(45deg); border-color: var(--tint); }

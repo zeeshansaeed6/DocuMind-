@@ -30,3 +30,19 @@ test('splitInlineBold extracts bold segments safely', () => {
     { text: '.', bold: false },
   ]);
 });
+
+import { splitQuestionAnswer } from '../src/utils/formatAnswer.js';
+
+test('splitQuestionAnswer separates a quiz line into question and answer', () => {
+  assert.deepEqual(splitQuestionAnswer('Question 1: What pigment is in leaves? Answer: Chlorophyll.'), {
+    question: 'Question 1: What pigment is in leaves?',
+    answer: 'Chlorophyll.',
+  });
+  assert.deepEqual(splitQuestionAnswer('Question 2: Where? उत्तर: यहाँ'), { question: 'Question 2: Where?', answer: 'यहाँ' });
+});
+
+test('splitQuestionAnswer ignores lines that are not quiz lines', () => {
+  assert.equal(splitQuestionAnswer('Photosynthesis makes food.'), null);
+  assert.equal(splitQuestionAnswer('Answer: only an answer'), null);
+  assert.equal(splitQuestionAnswer(42), null);
+});

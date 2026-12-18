@@ -87,3 +87,12 @@ export function splitInlineBold(line) {
 
   return parts.length > 0 ? parts : [{ text: line, bold: false }];
 }
+
+const QA_RE = /^(.+?)\s+(?:Answer|उत्तर|సమాధానం|جواب)\s*[:：]\s*(.+)$/i;
+
+/** Split a quiz line like "Question 1: What is X? Answer: Y" so the answer can sit behind a reveal. Returns null for other lines. */
+export function splitQuestionAnswer(line) {
+  if (typeof line !== 'string') return null;
+  const m = line.match(QA_RE);
+  return m ? { question: m[1].trim(), answer: m[2].trim() } : null;
+}

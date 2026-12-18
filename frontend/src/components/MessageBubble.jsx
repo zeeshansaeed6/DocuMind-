@@ -1,12 +1,27 @@
 // OWNER: Frontend UI (voice controls slot: Voice). Renders one user or assistant message bubble.
 import { Fragment } from 'react';
-import { parseAnswerBlocks, splitInlineBold } from '../utils/formatAnswer.js';
+import { parseAnswerBlocks, splitInlineBold, splitQuestionAnswer } from '../utils/formatAnswer.js';
 import VoiceControls from './VoiceControls.jsx';
 
 function FormattedText({ text }) {
   const parts = splitInlineBold(text);
   return parts.map((part, idx) =>
     part.bold ? <strong key={idx}>{part.text}</strong> : <Fragment key={idx}>{part.text}</Fragment>
+  );
+}
+
+// Quiz lines keep the question visible and put the answer behind a native, keyboard-friendly reveal.
+function QuizOrText({ line }) {
+  const qa = splitQuestionAnswer(line);
+  if (!qa) return <FormattedText text={line} />;
+  return (
+    <>
+      <FormattedText text={qa.question} />
+      <details className="qa-answer">
+        <summary>Show answer</summary>
+        <FormattedText text={qa.answer} />
+      </details>
+    </>
   );
 }
 
@@ -44,14 +59,14 @@ function AssistantContent({ text }) {
         }
 
         return (
-          <p key={index} className="bubble-paragraph">
+          <div key={index} className="bubble-paragraph">
             {block.lines.map((line, lineIdx) => (
               <Fragment key={lineIdx}>
                 {lineIdx > 0 && <br />}
-                <FormattedText text={line} />
+                <QuizOrText line={line} />
               </Fragment>
             ))}
-          </p>
+          </div>
         );
       })}
     </div>
