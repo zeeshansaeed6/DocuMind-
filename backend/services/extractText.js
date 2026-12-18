@@ -31,7 +31,7 @@ function readTxt(buffer) {
   if (buffer.includes(0)) throw httpError(400, BAD_TYPE); // binary file renamed to .txt
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
-  } catch (e) { console.log("DBG", e.message);
+  } catch {
     throw httpError(400, BAD_TYPE);
   }
 }
