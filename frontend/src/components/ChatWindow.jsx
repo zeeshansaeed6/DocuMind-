@@ -62,6 +62,7 @@ export default function ChatWindow({
   const bottomRef = useRef(null);
 
   useEffect(() => {
+    if (messages.length === 0 && !isAsking) return; // keep the welcome screen at the top
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages.length, isAsking]);
 
@@ -102,8 +103,16 @@ export default function ChatWindow({
 
       <div className="messages-scroll">
         {!activeDoc ? (
-          <div className="empty-state">
-            <h2>Ask anything about your document</h2>
+          <div className="empty-state hero">
+            <div className="voice-orb" aria-hidden="true">
+              <span className="ring r1" />
+              <span className="ring r2" />
+              <span className="ring r3" />
+              <span className="core">
+                <i /><i /><i /><i /><i /><i /><i />
+              </span>
+            </div>
+            <h2>Ask anything about <span className="grad">your document</span></h2>
             <p className="muted-text">
               Pick a sample below or upload your own PDF or TXT, then ask by typing or speaking. Answers come only from your document and can be read aloud in English, Hindi, Telugu or Urdu.
             </p>
