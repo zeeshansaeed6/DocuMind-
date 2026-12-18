@@ -1,4 +1,5 @@
 // OWNER: Backend & AI. Optional MongoDB connection. Without MONGODB_URI the app uses in-memory storage.
+const dns = require('dns');
 const { MongoClient } = require('mongodb');
 
 let client = null;
@@ -20,6 +21,8 @@ async function ensureTtlIndex(documents) {
 async function connectDb() {
   const uri = process.env.MONGODB_URI;
   if (!uri) return null;
+  // Some home/campus resolvers refuse the SRV lookup that mongodb+srv:// needs (querySrv ECONNREFUSED), so use public DNS for it.
+  if (uri.startsWith('mongodb+srv://') && !process.env.KEEP_SYSTEM_DNS) dns.setServers(['8.8.8.8', '1.1.1.1']);
   client = new MongoClient(uri, { serverSelectionTimeoutMS: 8000 });
   await client.connect();
   db = client.db(process.env.MONGODB_DB || 'documind');

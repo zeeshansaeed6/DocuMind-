@@ -73,6 +73,16 @@ cd frontend && npm test      # Frontend unit tests
 cd frontend && npm run build # Production Vite bundle
 ```
 
+## Deploying securely
+The app has no accounts, cookies, OAuth or webhooks, so those parts of a usual checklist do not apply. What you must do at the host:
+
+- **HTTPS only.** Serve both the frontend and the API over HTTPS and redirect HTTP to HTTPS (most hosts do this with one switch). The API already sends HSTS.
+- **Frontend headers.** The build embeds a Content-Security-Policy meta tag. Also set `frame-ancestors 'none'` (or `X-Frame-Options: DENY`) and `Strict-Transport-Security` as response headers on the frontend host, because a meta tag cannot set those.
+- **Env vars on the API host:** `GEMINI_API_KEY` (or OpenAI), `LLM_PROVIDER`, `MONGODB_URI`, `FRONTEND_URL` (the exact frontend origin, used as the CORS allowlist) and `TRUST_PROXY=1` so rate limits see real client IPs. Never commit `.env`.
+- **Frontend build var:** `VITE_API_URL` set to the API URL before `npm run build`. It is baked into the CSP and the bundle; it is not a secret.
+- **Atlas:** replace `0.0.0.0/0` in Network Access with the host's IPs if it has fixed ones, and use a database user with read/write on the `documind` database only.
+- **Rotate** the Gemini key and the Atlas password if either was ever pasted into chat, a screenshot or a commit.
+
 ## Branch and PR workflow
 `main` is protected: no direct pushes. Work on your branch, open a PR into `main`, get one review, then merge. Pull `main` often.
 
