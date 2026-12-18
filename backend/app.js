@@ -15,15 +15,26 @@ const limiter = (limit) =>
   });
 
 const app = express();
+app.disable('x-powered-by');
+// Behind a host or proxy every request shares its IP, so rate limits only work if Express trusts the forwarded address. Set TRUST_PROXY=1 there.
+if (process.env.TRUST_PROXY) app.set('trust proxy', /^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY);
 app.use(helmet());
-app.use(cors({ origin: [process.env.FRONTEND_URL || 'http://localhost:5173', 'http://localhost:5173'] }));
+// Strict origin allowlist, only the methods and headers the app uses, no credentials.
+app.use(
+  cors({
+    origin: [process.env.FRONTEND_URL || 'http://localhost:5173', 'http://localhost:5173'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'X-Client-Id'],
+    maxAge: 600,
+  })
+);
 app.use(limiter(120));
 // History bodies hold whole chats, so this route gets its own larger JSON limit before the global one.
 app.use('/history', limiter(120), express.json({ limit: '1mb' }), require('./routes/history'));
 app.use(express.json({ limit: '20kb' }));
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
-app.use('/upload', require('./routes/upload'));
+app.use('/upload', limiter(30), require('./routes/upload'));
 app.use('/ask', limiter(20), require('./routes/ask'));
 app.use('/insights', limiter(20), require('./routes/insights'));
 
@@ -39,6 +50,9 @@ app.use((err, req, res, next) => {
   } else if (err.type === 'entity.too.large') {
     status = 413;
     message = 'Request body too large';
+  } else if (status === 500 && !err.expose && /^(Malformed part header|Unexpected end of form|Multipart:|Unsupported content type)/i.test(err.message)) {
+    status = 400; // broken multipart body from the client, not a server fault
+    message = 'Malformed upload';
   } else if (err.type === 'entity.parse.failed') {
     status = 400;
     message = 'Invalid JSON body';
