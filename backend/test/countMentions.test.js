@@ -20,10 +20,9 @@ test('matches whole words only, case-insensitively', () => {
   assert.match(note, /"ann": 2 occurrences/);
 });
 
-test('handles full names and special characters safely', () => {
-  const note = exactCountNote('How many times was Dev Rao mentioned?', 'Dev Rao spoke. Dev left. Rao stayed.');
-  assert.match(note, /"dev rao": 1 occurrences/);
-  assert.match(note, /"dev": 2 occurrences/);
+test('skips the note when the leftover is not a single name', () => {
+  assert.strictEqual(exactCountNote('How many times did Rahul mention the deadline?', chat), '');
+  assert.strictEqual(exactCountNote('How many times was Dev Rao mentioned?', chat), '');
   assert.doesNotThrow(() => exactCountNote('How many times was a+b(c mentioned', 'x'));
 });
 

@@ -14,14 +14,13 @@ function countOf(term, text) {
   return { total, asSender };
 }
 
-// Returns a note with exact counts for the name(s) in a counting question, or '' if it is not one.
-// shortcut: the name is whatever is left after removing filler words; fails for questions with other extra words.
+// Returns a note with the exact count for the name in a counting question, or '' if it is not one.
+// Only fires when exactly one word is left after removing filler words (the name); anything else is skipped, not guessed.
 function exactCountNote(question, text) {
   if (!COUNT_WORDS.test(question) || !MENTION_WORDS.test(question)) return '';
   const words = question.toLowerCase().match(/[\p{L}\p{N}'-]+/gu)?.filter((w) => !FILLER.has(w)) ?? [];
-  if (!words.length) return '';
-  const terms = words.length > 1 ? [words.join(' '), ...words] : words;
-  const lines = terms.map((term) => {
+  if (words.length !== 1) return '';
+  const lines = words.map((term) => {
     const { total, asSender } = countOf(term, text);
     return `"${term}": ${total} occurrences in total, of which ${asSender} are sender labels (the name followed by a colon), so ${total - asSender} mentions inside message text.`;
   });
