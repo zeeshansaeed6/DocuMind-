@@ -82,7 +82,6 @@ export default function ChatWindow({
     <section className="chat-window" aria-label="Conversation">
       {incognito && (
         <div className="incognito-banner" role="status">
-          <span aria-hidden="true">🕶</span>
           <span>Incognito mode is ON — messages in this session are private and will not be saved.</span>
         </div>
       )}
