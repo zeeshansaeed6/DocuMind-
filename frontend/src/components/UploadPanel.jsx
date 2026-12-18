@@ -155,7 +155,12 @@ export default function UploadPanel({
           aria-label="Upload PDF or TXT document by clicking or dragging and dropping"
         >
           <div className="dropzone-content">
-            <span className="dropzone-icon" aria-hidden="true">📄</span>
+            <span className="dropzone-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 16V4m0 0l-4 4m4-4l4 4" />
+                <path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" />
+              </svg>
+            </span>
             <div>
               <strong>Drag &amp; drop your PDF or TXT file here</strong>
               <p className="muted-text">

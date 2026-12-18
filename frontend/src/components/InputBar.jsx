@@ -79,9 +79,10 @@ export default function InputBar({
               ? 'Upload a PDF or TXT document first to ask a question...'
               : docExpired
                 ? 'Re-upload the document to continue asking questions...'
-                : 'Ask a question about your document... (Enter to send, Shift+Enter for new line)'
+                : 'Ask a question about your document...'
           }
           aria-label="Question input"
+          title="Enter to send, Shift+Enter for a new line"
           className="question-textarea"
         />
 

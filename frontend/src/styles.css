@@ -1,24 +1,65 @@
 :root {
-  --bg: #f5f7fb;
+  color-scheme: light dark;
+  --bg: #f3f8f7;
   --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --text-muted: #64748b;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-soft: #eff6ff;
+  --surface-subtle: #eef5f4;
+  --border: #d5e4e2;
+  --border-strong: #b6cdca;
+  --divider: rgba(15, 23, 42, 0.08);
+  --text: #0f2a28;
+  --text-muted: #51676a;
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-soft: #e6f4f1;
+  --primary-border: #99d5cc;
+  --on-primary: #ffffff;
+  --accent: #c2410c;
   --success: #15803d;
   --success-soft: #dcfce7;
   --error: #b91c1c;
   --error-soft: #fee2e2;
-  --warning: #b45309;
+  --error-border: #fca5a5;
+  --warning: #92400e;
   --warning-soft: #fef3c7;
   --incognito: #6d28d9;
   --incognito-soft: #f3e8ff;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --incognito-border: #ddd6fe;
+  --incognito-text: #4c1d95;
+  --shadow-sm: 0 1px 2px rgba(15, 42, 40, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 42, 40, 0.08);
   --radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1416;
+    --surface: #111d20;
+    --surface-subtle: #16262a;
+    --border: #24383c;
+    --border-strong: #35525a;
+    --divider: rgba(230, 242, 241, 0.1);
+    --text: #e6f2f1;
+    --text-muted: #9ab0b3;
+    --primary: #2dd4bf;
+    --primary-hover: #5eead4;
+    --primary-soft: #12302f;
+    --primary-border: #1f5f5a;
+    --on-primary: #042f2e;
+    --accent: #fb923c;
+    --success: #4ade80;
+    --success-soft: #12301f;
+    --error: #f87171;
+    --error-soft: #3a1717;
+    --error-border: #7f2d2d;
+    --warning: #fbbf24;
+    --warning-soft: #36280a;
+    --incognito: #8b5cf6;
+    --incognito-soft: #221838;
+    --incognito-border: #4c3a85;
+    --incognito-text: #ddd6fe;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
 }
 
 * {
@@ -92,8 +133,8 @@ input {
 }
 
 .app-header.is-incognito {
-  background: #faf5ff;
-  border-bottom-color: #ddd6fe;
+  background: var(--incognito-soft);
+  border-bottom-color: var(--incognito-border);
 }
 
 .header-left,
@@ -117,7 +158,7 @@ input {
   height: 34px;
   border-radius: 9px;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font-weight: 700;
   font-size: 1rem;
   flex-shrink: 0;
@@ -234,7 +275,7 @@ input {
   padding: 0 5px;
   border-radius: 999px;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font-size: 0.7rem;
   font-weight: 600;
   display: grid;
@@ -291,8 +332,8 @@ input {
   margin: 14px;
   border-radius: 10px;
   background: var(--incognito-soft);
-  color: #4c1d95;
-  border: 1px solid #ddd6fe;
+  color: var(--incognito-text);
+  border: 1px solid var(--incognito-border);
 }
 
 .sidebar-incognito-notice p {
@@ -326,7 +367,7 @@ input {
 
 .history-item.is-active {
   background: var(--primary-soft);
-  border-color: #bfdbfe;
+  border-color: var(--primary-border);
 }
 
 .history-open-btn {
@@ -402,7 +443,7 @@ input {
 }
 
 .dropzone {
-  border: 2px dashed #cbd5e1;
+  border: 2px dashed var(--border-strong);
   padding: 18px 20px;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -571,8 +612,8 @@ input {
   gap: 8px;
   padding: 8px 16px;
   background: var(--incognito-soft);
-  color: #4c1d95;
-  border-bottom: 1px solid #ddd6fe;
+  color: var(--incognito-text);
+  border-bottom: 1px solid var(--incognito-border);
   font-size: 0.84rem;
   font-weight: 500;
 }
@@ -583,7 +624,7 @@ input {
   gap: 8px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--border);
-  background: #fafbfd;
+  background: var(--surface-subtle);
   flex-wrap: wrap;
 }
 
@@ -700,7 +741,7 @@ input {
 .message-bubble.is-user {
   background: var(--primary);
   border-color: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   border-bottom-right-radius: 4px;
 }
 
@@ -773,7 +814,7 @@ input {
 .voice-controls-slot {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  border-top: 1px solid var(--divider);
   font-size: 0.78rem;
   color: var(--text-muted);
 }
@@ -919,7 +960,7 @@ input {
 
 .mic-button-slot button[aria-pressed='true'] {
   background: var(--error-soft);
-  border-color: #fca5a5;
+  border-color: var(--error-border);
   color: var(--error);
 }
 
@@ -944,7 +985,7 @@ input {
   border-radius: 8px;
   border: none;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
@@ -1081,7 +1122,7 @@ input {
 
 .voice-warning {
   flex-basis: 100%;
-  color: #92400e;
+  color: var(--warning);
 }
 
 .voice-error,
@@ -1106,7 +1147,86 @@ input {
 }
 
 .language-voice-warning {
-  color: #92400e;
+  color: var(--warning);
   font-size: 0.72rem;
   max-width: 220px;
+}
+
+/* Accessibility and touch polish */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.quick-action-btn,
+.secondary-btn,
+.voice-controls button {
+  min-height: 36px;
+}
+
+.send-btn,
+.input-actions button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dark incognito palette (must come after the light incognito rule above) */
+@media (prefers-color-scheme: dark) {
+  .app-shell.is-incognito {
+    --primary: #a78bfa;
+    --primary-hover: #c4b5fd;
+    --primary-soft: #221838;
+    --on-primary: #1e1b4b;
+  }
+}
+
+/* One scrollable row of quick actions keeps the chat area tall (overrides the wrapping layout above) */
+.quick-actions-bar {
+  flex-wrap: nowrap;
+}
+
+.quick-actions-label {
+  flex-shrink: 0;
+}
+
+.quick-actions-list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 2px;
+}
+
+.quick-action-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Phones: give the chat more room */
+@media (max-width: 600px) {
+  .quick-actions-label {
+    display: none;
+  }
+
+  .quick-actions-bar {
+    padding: 8px 12px;
+  }
+
+  .active-doc-card {
+    padding: 10px 12px;
+  }
+
+  .active-doc-info .muted-text {
+    display: none;
+  }
 }

@@ -3,15 +3,22 @@ import { useEffect, useRef } from 'react';
 import MessageBubble from './MessageBubble.jsx';
 
 export const QUICK_ACTIONS = [
+  { id: 'summarize', label: 'Summarize', prompt: 'Summarize this document clearly.' },
+  { id: 'key-points', label: 'Key points', prompt: 'Extract the key points from this document.' },
   {
-    id: 'summarize',
-    label: 'Summarize',
-    prompt: 'Summarize this document clearly.',
+    id: 'explain',
+    label: 'Explain simply',
+    prompt: 'Explain the main ideas of this document in simple words, as if to a beginner.',
   },
   {
-    id: 'key-points',
-    label: 'Key points',
-    prompt: 'Extract the key points from this document.',
+    id: 'quiz',
+    label: 'Quiz me',
+    prompt: 'Ask me 5 short quiz questions based on this document, each followed by its answer.',
+  },
+  {
+    id: 'flashcards',
+    label: 'Flashcards',
+    prompt: 'Make flashcards from this document. Give 6 cards, each as a term or question and its answer.',
   },
   {
     id: 'action-items',
@@ -93,26 +100,26 @@ export default function ChatWindow({
       <div className="messages-scroll">
         {!activeDoc ? (
           <div className="empty-state">
-            <h2>Ask questions about any PDF or TXT document</h2>
+            <h2>Ask questions about any document</h2>
             <p className="muted-text">
-              Upload a resume, job description, WhatsApp chat export, or meeting notes above to get grounded answers and quick insights.
+              Upload a PDF or TXT file above, then ask by typing or speaking. Answers come only from your document and can be read aloud in English, Hindi, Telugu or Urdu.
             </p>
             <div className="use-case-grid">
               <div className="use-case-card">
-                <strong>Resume</strong>
-                <span>Get likely interview questions tailored to skills and projects.</span>
+                <strong>Study notes and textbooks</strong>
+                <span>Summaries, simple explanations, quizzes and flashcards.</span>
               </div>
               <div className="use-case-card">
-                <strong>Job Description</strong>
-                <span>Identify key skills and topics to prepare.</span>
+                <strong>Research papers and reports</strong>
+                <span>Key findings, methods, definitions and a quick overview.</span>
               </div>
               <div className="use-case-card">
-                <strong>WhatsApp Chat</strong>
-                <span>Count mentions, find pending replies, and draft responses.</span>
+                <strong>Meeting notes and chats</strong>
+                <span>Decisions, owners, action items, deadlines and pending replies.</span>
               </div>
               <div className="use-case-card">
-                <strong>Meeting Notes</strong>
-                <span>Extract decisions, owners, action items, and deadlines.</span>
+                <strong>Resumes and job descriptions</strong>
+                <span>Likely interview questions and skills to prepare.</span>
               </div>
             </div>
           </div>
