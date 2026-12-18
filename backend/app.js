@@ -37,6 +37,7 @@ app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/upload', limiter(30), require('./routes/upload'));
 app.use('/ask', limiter(20), require('./routes/ask'));
 app.use('/insights', limiter(20), require('./routes/insights'));
+app.use('/speak', limiter(15), require('./routes/speak')); // paid voice API: tighter limit
 
 app.use((req, res, next) => next(httpError(404, 'Not found')));
 

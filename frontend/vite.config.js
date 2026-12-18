@@ -11,6 +11,7 @@ const csp = (api) =>
     "style-src-attr 'unsafe-inline'",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data:",
+    "media-src 'self' blob:",
     `connect-src 'self' ${api}`,
     "object-src 'none'",
     "base-uri 'self'",

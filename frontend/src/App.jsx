@@ -8,6 +8,7 @@ import HistorySidebar from './components/HistorySidebar.jsx';
 import InputBar from './components/InputBar.jsx';
 import UploadPanel from './components/UploadPanel.jsx';
 import { getSpeechSynthesis } from './hooks/useSpeechSynthesis.js';
+import { stopServerAudio } from './utils/serverAudio.js';
 import {
   createSession,
   deleteSessionById,
@@ -24,6 +25,7 @@ function makeMessageId() {
 /** Interrupt any spoken answer (each answer's VoiceControls resets itself on the cancel event). */
 function stopSpeech() {
   getSpeechSynthesis()?.cancel();
+  stopServerAudio();
 }
 
 export default function App() {

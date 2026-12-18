@@ -46,3 +46,13 @@ test('splitQuestionAnswer ignores lines that are not quiz lines', () => {
   assert.equal(splitQuestionAnswer('Answer: only an answer'), null);
   assert.equal(splitQuestionAnswer(42), null);
 });
+
+import { clipForServer } from '../src/hooks/useSpeechSynthesis.js';
+
+test('clipForServer keeps short text and cuts long text at a sentence end', () => {
+  assert.equal(clipForServer('Short.'), 'Short.');
+  const long = 'First sentence here. '.repeat(200);
+  const out = clipForServer(long, 100);
+  assert.ok(out.length <= 100);
+  assert.ok(out.endsWith('.'));
+});

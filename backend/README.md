@@ -25,6 +25,9 @@ The server refuses to start if `LLM_PROVIDER`, its key, or its model is missing.
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Required when provider is openai | none |
 | `MAX_DOC_CHARS` | Document length sent to the model | 200000 |
 | `DOC_TTL_MINUTES` | How long an uploaded document is kept | 120 (in memory), 10080 = 7 days (MongoDB) |
+| `ELEVENLABS_API_KEY` | Optional. Natural voice for spoken answers. Empty = the browser voice is used | empty |
+| `ELEVENLABS_VOICE_ID` | Voice to use | a premade English voice |
+| `ELEVENLABS_MODEL` | TTS model. Check that it supports your languages | eleven_multilingual_v2 |
 | `MONGODB_URI` | MongoDB Atlas connection string. Empty = in-memory storage | empty |
 | `MONGODB_DB` | Database name | documind |
 | `LLM_TIMEOUT_MS` | Timeout for one LLM request | 30000 |
@@ -82,6 +85,9 @@ Saved chats per browser. Every call needs an `X-Client-Id` header (a random UUID
 - `DELETE /history/:id`
 
 `POST /upload` also accepts an optional form field `incognito=true`: the document then stays in memory only and is never written to MongoDB.
+
+### POST /speak (optional)
+`{ "text": "..." }` (max 2500 characters) returns `audio/mpeg` read aloud by ElevenLabs. Returns 503 "Voice service is not configured" without a key, and the frontend then falls back to the browser voice. 15 requests per minute per IP because ElevenLabs bills per character. The key never reaches the browser.
 
 ### GET /health
 `{ "status": "ok" }`
