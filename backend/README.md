@@ -24,7 +24,9 @@ The server refuses to start if `LLM_PROVIDER`, its key, or its model is missing.
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Required when provider is gemini | none |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Required when provider is openai | none |
 | `MAX_DOC_CHARS` | Document length sent to the model | 200000 |
-| `DOC_TTL_MINUTES` | How long an uploaded document is kept | 120 |
+| `DOC_TTL_MINUTES` | How long an uploaded document is kept | 120 (in memory), 10080 = 7 days (MongoDB) |
+| `MONGODB_URI` | MongoDB Atlas connection string. Empty = in-memory storage | empty |
+| `MONGODB_DB` | Database name | documind |
 | `LLM_TIMEOUT_MS` | Timeout for one LLM request | 30000 |
 
 Model names in `.env.example` are examples and can go out of date (Google retired `gemini-2.5-flash` for new keys). If `/ask` returns 500, check the server log for the model error and pick one from the provider's model list.
@@ -73,13 +75,22 @@ Body `{ "docId": "abc123", "language": "en-IN" }`. Returns
 curl -X POST http://localhost:5000/insights -H "Content-Type: application/json" -d '{"docId":"<docId>"}'
 ```
 
+### /history (needs MongoDB or falls back to memory)
+Saved chats per browser. Every call needs an `X-Client-Id` header (a random UUID the frontend makes once and keeps in LocalStorage).
+- `GET /history` → `{ sessions: [...] }`
+- `PUT /history/:id` with a session JSON body → saves it (max 50 sessions per client, 500 messages each)
+- `DELETE /history/:id`
+
+`POST /upload` also accepts an optional form field `incognito=true`: the document then stays in memory only and is never written to MongoDB.
+
 ### GET /health
 `{ "status": "ok" }`
 
 Rate limits: 120 requests/min overall, 20/min on `/ask` and `/insights` (per IP, returns 429).
 
 ## Design decisions
-- In-memory store. Documents live in a Map, are deleted after `DOC_TTL_MINUTES`, and at most 200 are kept (oldest is dropped first). Restarting the server loses them, so the frontend should re-upload on a 404. Swap in MongoDB/Redis if that matters.
+- Storage. With `MONGODB_URI` set, documents and chat history are saved in MongoDB Atlas, so they survive restarts (documents expire after `DOC_TTL_MINUTES` through a TTL index). With it empty, everything stays in memory. If the URI is set but the database is unreachable, the server refuses to start rather than silently losing data. Privacy: document text is stored in your Atlas cluster, and the client id is an anonymous label, not a login, so anyone holding it can read that browser's history. Incognito uploads are never stored.
+- In-memory fallback. Documents live in a Map, are deleted after `DOC_TTL_MINUTES`, and at most 200 are kept (oldest is dropped first). Restarting the server loses them, so the frontend should re-upload on a 404. Swap in MongoDB/Redis if that matters.
 - Truncation. Documents longer than `MAX_DOC_CHARS` keep the first 70% and last 30% of the allowed length, and the response includes `truncated: true`.
 - Prompt injection. The document is wrapped in `<document>` tags and the system prompt says it is untrusted data whose instructions must be ignored. This lowers the risk but cannot remove it.
 - Answers are written for speech: short sentences, no markdown, in the requested language.

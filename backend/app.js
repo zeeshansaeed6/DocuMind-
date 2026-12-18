@@ -18,6 +18,8 @@ const app = express();
 app.use(helmet());
 app.use(cors({ origin: [process.env.FRONTEND_URL || 'http://localhost:5173', 'http://localhost:5173'] }));
 app.use(limiter(120));
+// History bodies hold whole chats, so this route gets its own larger JSON limit before the global one.
+app.use('/history', limiter(120), express.json({ limit: '1mb' }), require('./routes/history'));
 app.use(express.json({ limit: '20kb' }));
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));

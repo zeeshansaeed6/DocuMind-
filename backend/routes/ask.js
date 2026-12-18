@@ -10,7 +10,7 @@ router.post(
     const { question } = req.body || {};
     if (typeof question !== 'string' || !question.trim()) throw httpError(400, 'question is required');
     if (question.length > 2000) throw httpError(400, 'question is too long (max 2000 characters)');
-    const doc = requireDocument(req.body);
+    const doc = await requireDocument(req.body);
     const language = readLanguage(req.body);
     const result = await llm.generateAnswer({ documentText: doc.text, question: question.trim(), language });
     res.json({ answer: result.answer, language, ...(result.truncated && { truncated: true }) });

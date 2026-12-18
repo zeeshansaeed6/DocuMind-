@@ -7,7 +7,7 @@ const { requireDocument, readLanguage } = require('./validate');
 router.post(
   '/',
   wrap(async (req, res) => {
-    const doc = requireDocument(req.body);
+    const doc = await requireDocument(req.body);
     const language = readLanguage(req.body);
     res.json(await llm.generateInsights({ documentText: doc.text, language }));
   })

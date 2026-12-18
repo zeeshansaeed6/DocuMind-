@@ -1,31 +1,42 @@
-// OWNER: Backend & AI. In-memory document store with TTL and a size cap.
-// shortcut: lost on restart and not shared across processes; swap for MongoDB/Redis if that matters.
+// OWNER: Backend & AI. Document store: MongoDB when configured, otherwise in memory (TTL and a size cap).
+// Incognito uploads (persist: false) are always memory only, even when MongoDB is connected.
+// shortcut: the in-memory part is lost on restart and not shared across processes.
 const crypto = require('crypto');
+const dbModule = require('./db'); // called as dbModule.getDb() so tests can stub it
 
-const documents = new Map(); // docId -> { fileName, text, createdAt }
+const memory = new Map(); // docId -> { fileName, text, createdAt (ms) }
 const ttlMs = () => (Number(process.env.DOC_TTL_MINUTES) || 120) * 60 * 1000;
 const MAX_DOCS = 200;
 
 function sweep() {
   const cutoff = Date.now() - ttlMs();
-  for (const [id, doc] of documents) if (doc.createdAt < cutoff) documents.delete(id);
+  for (const [id, doc] of memory) if (doc.createdAt < cutoff) memory.delete(id);
 }
 
-function add(fileName, text) {
-  sweep();
-  if (documents.size >= MAX_DOCS) documents.delete(documents.keys().next().value); // evict oldest
+async function add(fileName, text, { persist = true } = {}) {
   const docId = crypto.randomUUID();
-  documents.set(docId, { fileName, text, createdAt: Date.now() });
+  const db = dbModule.getDb();
+  if (db && persist) {
+    await db.collection('documents').insertOne({ _id: docId, fileName, text, createdAt: new Date() });
+    return docId;
+  }
+  sweep();
+  if (memory.size >= MAX_DOCS) memory.delete(memory.keys().next().value); // evict oldest
+  memory.set(docId, { fileName, text, createdAt: Date.now() });
   return docId;
 }
 
-function get(docId) {
-  const doc = documents.get(docId);
-  if (doc && doc.createdAt < Date.now() - ttlMs()) {
-    documents.delete(docId);
+async function get(docId) {
+  const doc = memory.get(docId);
+  if (doc) {
+    if (doc.createdAt >= Date.now() - ttlMs()) return doc;
+    memory.delete(docId);
     return undefined;
   }
-  return doc;
+  const db = dbModule.getDb();
+  if (!db) return undefined;
+  const stored = await db.collection('documents').findOne({ _id: docId }, { projection: { fileName: 1, text: 1 } });
+  return stored ? { fileName: stored.fileName, text: stored.text } : undefined;
 }
 
 setInterval(sweep, 10 * 60 * 1000).unref();

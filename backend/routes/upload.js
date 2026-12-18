@@ -25,7 +25,7 @@ router.post(
     if (!req.file) throw httpError(400, 'Only PDF or TXT files allowed');
     const text = await extractText(req.file.buffer, KINDS[path.extname(req.file.originalname).toLowerCase()][0]);
     const fileName = path.basename(req.file.originalname);
-    const docId = documents.add(fileName, text);
+    const docId = await documents.add(fileName, text, { persist: req.body?.incognito !== 'true' });
     res.json({ docId, fileName, charCount: text.length, preview: text.slice(0, 300) });
   })
 );
