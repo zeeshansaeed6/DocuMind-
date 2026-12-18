@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { annotateLanguages, DEFAULT_LANGUAGES } from '../src/utils/voiceSupport.js';
+import { annotateLanguages, DEFAULT_LANGUAGES, resolveLanguage } from '../src/utils/voiceSupport.js';
 
 const BACKEND_LANG_PATTERN = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 
@@ -24,4 +24,12 @@ test('annotateLanguages leaves voiceAvailable null before voices load and detect
   assert.equal(afterLoad.find((x) => x.code === 'hi-IN').voiceAvailable, true);
   assert.equal(afterLoad.find((x) => x.code === 'ur-IN').voiceAvailable, false);
   assert.equal(afterLoad.find((x) => x.code === 'te-IN').voiceAvailable, false);
+});
+
+test('resolveLanguage accepts value, language or lang, in that order, and defaults to en-IN', () => {
+  assert.equal(resolveLanguage({ language: 'hi-IN' }), 'hi-IN');
+  assert.equal(resolveLanguage({ lang: 'te-IN' }), 'te-IN');
+  assert.equal(resolveLanguage({ value: 'ur-IN', language: 'hi-IN' }), 'ur-IN');
+  assert.equal(resolveLanguage({}), 'en-IN');
+  assert.equal(resolveLanguage(), 'en-IN');
 });
