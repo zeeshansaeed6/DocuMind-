@@ -189,6 +189,7 @@ export default function App() {
         text: insights ? formatInsights(result) : result.answer,
         language: result.language || language,
         truncated: Boolean(result.truncated),
+        ...(result.sources?.length && { sources: result.sources }),
         timestamp: new Date().toISOString(),
       };
       const withAssistant = [...withUser, assistantMsg];

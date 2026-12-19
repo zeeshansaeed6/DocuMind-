@@ -114,6 +114,15 @@ export default function MessageBubble({ message, language, autoPlay = false, isL
           )}
         </div>
 
+        {!isUser && message.sources?.length > 0 && (
+          <div className="sources">
+            <span className="sources-label">From the document</span>
+            {message.sources.map((q, i) => (
+              <blockquote key={i} className="source-quote">{q}</blockquote>
+            ))}
+          </div>
+        )}
+
         {!isUser && (
           <div
             className="voice-controls-slot"

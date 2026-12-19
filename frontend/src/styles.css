@@ -694,3 +694,8 @@ button.use-case-card:disabled { opacity: 0.55; }
   .attach-btn, .send-btn, .mic-control button { min-height: 42px; }
   .attach-btn { width: 42px; height: 42px; }
 }
+
+/* Citations: verified passages from the document, shown under an answer. */
+.sources { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 6px; }
+.sources-label { font-family: var(--sans, inherit); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, inherit); }
+.source-quote { margin: 0; padding-left: 10px; border-left: 2px solid var(--rubric); font-size: 0.9rem; line-height: 1.5; font-style: italic; overflow-wrap: anywhere; }

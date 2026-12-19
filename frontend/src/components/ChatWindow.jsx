@@ -1,6 +1,7 @@
 // OWNER: Frontend UI. Chat window with quick actions, message bubbles, loading indicator, and auto-scroll.
 import { useEffect, useRef } from 'react';
 import MessageBubble from './MessageBubble.jsx';
+import { useSlow } from '../hooks/useSlow.js';
 
 export { QUICK_ACTIONS } from './QuickActions.jsx';
 
@@ -19,6 +20,7 @@ export default function ChatWindow({
   isUploading = false,
 }) {
   const bottomRef = useRef(null);
+  const slow = useSlow(isAsking);
 
   useEffect(() => {
     if (messages.length === 0 && !isAsking) return; // keep the welcome screen at the top
@@ -85,7 +87,7 @@ export default function ChatWindow({
                 <span className="typing-dot" />
                 <span className="typing-dot" />
                 <span className="typing-dot" />
-                <span className="typing-text">Analyzing document...</span>
+                <span className="typing-text">{slow ? 'Waking up the server, this can take up to a minute the first time...' : 'Analyzing document...'}</span>
               </div>
             </div>
           </div>

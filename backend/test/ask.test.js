@@ -84,3 +84,9 @@ test('/insights returns the structured shape (LLM mocked)', async () => {
   assert.deepStrictEqual(res.body.actionItems, ['Maya: send']);
   assert.strictEqual((await request(app).post('/insights').send({ docId: 'nope' })).status, 404);
 });
+
+test('/ask returns verified sources when the model gives them', async () => {
+  mock.method(llm, 'generateAnswer', async () => ({ answer: 'Maya.', sources: ['Maya will send the timeline'], truncated: false }));
+  const res = await ask({ docId: await uploadDoc(), question: 'Who?' });
+  assert.deepStrictEqual(res.body.sources, ['Maya will send the timeline']);
+});

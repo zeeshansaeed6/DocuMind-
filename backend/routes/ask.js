@@ -13,7 +13,7 @@ router.post(
     const doc = await requireDocument(req.body);
     const language = readLanguage(req.body);
     const result = await llm.generateAnswer({ documentText: doc.text, question: question.trim(), language });
-    res.json({ answer: result.answer, language, ...(result.truncated && { truncated: true }) });
+    res.json({ answer: result.answer, language, ...(result.sources?.length && { sources: result.sources }), ...(result.truncated && { truncated: true }) });
   })
 );
 
