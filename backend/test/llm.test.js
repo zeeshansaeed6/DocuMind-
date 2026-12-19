@@ -93,3 +93,20 @@ test('assertConfig fails fast when the key or model is missing', () => {
   process.env.LLM_PROVIDER = 'bogus';
   assert.throws(() => llm.assertConfig(), /LLM_PROVIDER/);
 });
+
+test('citations: verified quotes are split from the answer, invented ones dropped', async () => {
+  mock.method(globalThis, 'fetch', reply(200, gemini('Dev.\nQUOTE: "Dev  fixes the bug."\nQUOTE: Dev made it up entirely')));
+  const out = await llm.generateAnswer(input);
+  assert.strictEqual(out.answer, 'Dev.');
+  assert.deepStrictEqual(out.sources, ['Dev  fixes the bug.']);
+});
+
+test('ocrPdf: sends the PDF inline to gemini and returns text; failure gives empty string', async () => {
+  const f = mock.method(globalThis, 'fetch', reply(200, gemini('Scanned text')));
+  assert.strictEqual(await llm.ocrPdf(Buffer.from('%PDF-x')), 'Scanned text');
+  assert.strictEqual(JSON.parse(f.mock.calls[0].arguments[1].body).contents[0].parts[0].inlineData.mimeType, 'application/pdf');
+  mock.restoreAll();
+  mock.method(console, 'error', () => {});
+  mock.method(globalThis, 'fetch', reply(500, {}));
+  assert.strictEqual(await llm.ocrPdf(Buffer.from('%PDF-x')), '');
+});

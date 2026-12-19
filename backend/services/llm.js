@@ -81,14 +81,14 @@ function providerError(status, body) {
   return httpError(500, 'The AI service is not configured correctly.'); // bad key, bad model, bad request
 }
 
-async function post(url, headers, body) {
+async function post(url, headers, body, timeoutMs = Number(process.env.LLM_TIMEOUT_MS) || 30000) {
   let res;
   try {
     res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(Number(process.env.LLM_TIMEOUT_MS) || 30000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
     log(err.name);
@@ -142,13 +142,49 @@ async function complete(request) {
   throw httpError(502, 'The AI returned an empty answer. Please try again.');
 }
 
+const CITE_NOTE = `After your answer, add up to 2 lines, each starting with "QUOTE: " followed by a short passage (under 200 characters) copied exactly, word for word, from the document, in the document's own language, that supports your answer. If no single passage supports it (summaries, quizzes, drafts, counts), write "QUOTE: none".`;
+
+const squash = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+
+// Splits QUOTE lines from the answer and keeps only quotes that really appear in the document.
+function splitSources(raw, documentText) {
+  const quotes = [];
+  const answer = raw
+    .replace(/^[ \t]*QUOTE:[ \t]*(.*)$/gim, (_, q) => (quotes.push(q.trim().replace(/^["“'‘]+|["”'’]+$/g, '')), ''))
+    .trim();
+  const doc = squash(documentText);
+  const sources = [...new Set(quotes)].filter((q) => q.length >= 8 && q.length <= 300 && doc.includes(squash(q))).slice(0, 2);
+  return { answer: answer || raw.trim(), sources };
+}
+
 async function generateAnswer({ documentText, question, language }) {
   const fit = fitDocument(documentText);
-  const answer = await complete({
+  const raw = await complete({
     system: SYSTEM_PROMPT,
-    user: [buildUserMessage({ documentText: fit.documentText, question, language }), exactCountNote(question, documentText)].filter(Boolean).join('\n\n'),
+    user: [buildUserMessage({ documentText: fit.documentText, question, language }), exactCountNote(question, documentText), CITE_NOTE].filter(Boolean).join('\n\n'),
   });
-  return { answer, truncated: fit.truncated };
+  return { ...splitSources(raw, documentText), truncated: fit.truncated };
+}
+
+// Reads a scanned PDF with Gemini vision. Returns '' when unavailable so the caller reports "no readable text".
+async function ocrPdf(buffer) {
+  if (process.env.LLM_PROVIDER !== 'gemini') return ''; // shortcut: only Gemini does OCR; add OpenAI file input if needed
+  try {
+    const data = await post(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL)}:generateContent`,
+      { 'x-goog-api-key': process.env.GEMINI_API_KEY },
+      {
+        contents: [{ role: 'user', parts: [
+          { inlineData: { mimeType: 'application/pdf', data: buffer.toString('base64') } },
+          { text: 'Transcribe all text in this document exactly as written, in reading order. Output only the text, no commentary. If there is no text, output nothing.' },
+        ] }],
+      },
+      90000
+    );
+    return (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+  } catch {
+    return '';
+  }
 }
 
 const asStrings = (v) => (Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))) : []);
@@ -181,4 +217,4 @@ async function generateInsights({ documentText, language }) {
   return { ...parseInsights(raw), truncated: fit.truncated };
 }
 
-module.exports = { assertConfig, generateAnswer, generateInsights, parseInsights, fitDocument };
+module.exports = { assertConfig, ocrPdf, splitSources, generateAnswer, generateInsights, parseInsights, fitDocument };

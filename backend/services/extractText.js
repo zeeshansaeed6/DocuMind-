@@ -1,6 +1,7 @@
 // OWNER: Backend & AI. Validates file content and returns clean text (line breaks preserved).
 const pdfParse = require('pdf-parse/lib/pdf-parse.js'); // package root runs a debug file read
 const { httpError } = require('../utils/http');
+const { ocrPdf } = require('./llm');
 
 const NO_TEXT = 'No readable text found in file';
 const BAD_TYPE = 'Only PDF or TXT files allowed';
@@ -37,7 +38,8 @@ function readTxt(buffer) {
 }
 
 async function extractText(buffer, kind) {
-  const text = normalize(kind === 'pdf' ? await readPdf(buffer) : readTxt(buffer));
+  let text = normalize(kind === 'pdf' ? await readPdf(buffer) : readTxt(buffer));
+  if (!text && kind === 'pdf') text = normalize(await ocrPdf(buffer)); // scanned PDF: no text layer
   if (!text) throw httpError(422, NO_TEXT);
   return text;
 }

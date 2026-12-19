@@ -1,5 +1,6 @@
 // OWNER: Frontend UI. File picker + drag-and-drop upload panel for PDF/TXT files.
 import { useEffect, useRef, useState } from 'react';
+import { useSlow } from '../hooks/useSlow.js';
 import { formatCharCount, validateUploadFile } from '../utils/fileValidation.js';
 
 export default function UploadPanel({
@@ -10,6 +11,7 @@ export default function UploadPanel({
   onClearError,
   fileInputRef: externalInputRef,
 }) {
+  const slow = useSlow(isUploading);
   const internalRef = useRef(null);
   const inputRef = externalInputRef || internalRef;
   const [isDragging, setIsDragging] = useState(false);
@@ -107,7 +109,7 @@ export default function UploadPanel({
           <span className="spinner" aria-hidden="true" />
           <div>
             <strong>Uploading {pendingFileName || 'document'}...</strong>
-            <p className="muted-text">Extracting readable text</p>
+            <p className="muted-text">{slow ? 'Waking up the server or reading a scanned file. This can take up to a minute.' : 'Extracting readable text'}</p>
           </div>
         </div>
       ) : activeDoc ? (
